@@ -4412,13 +4412,10 @@ TS4.build=function(sims,rep,hhNames){
   houses.forEach(h=>{ used[h.name]=(used[h.name]||0)+1; h.label=used[h.name]>1?h.name+' ('+used[h.name]+')':h.name; });
   return {nodes,edges:okEdges,parentsOf,childrenOf,spousesOf,depth,houses};
 };
-/* parentes diretos: ancestrais, descendentes, cônjuges e irmãos */
+/* parentes diretos: só o primeiro grau (pais, filhos e cônjuges); avós, irmãos e o resto da árvore ficam de fora */
 TS4.relatives=function(m,id){
-  const out=new Set(), st=[];
-  const walk=(start,map)=>{ const q=[start]; while(q.length){ const x=q.pop(); for(const y of (map.get(x)||[])) if(!out.has(y)&&y!==id){ out.add(y); q.push(y); } } };
-  walk(id,m.parentsOf); walk(id,m.childrenOf);
-  (m.spousesOf.get(id)||[]).forEach(x=>out.add(x));
-  (m.parentsOf.get(id)||[]).forEach(p=>(m.childrenOf.get(p)||[]).forEach(c=>{ if(c!==id) out.add(c); }));
+  const out=new Set();
+  for(const map of [m.parentsOf,m.childrenOf,m.spousesOf]) (map.get(id)||[]).forEach(x=>{ if(x!==id) out.add(x); });
   return out;
 };
 /* agrupa as casas escolhidas em famílias do LhamaTree */
@@ -4581,7 +4578,7 @@ function importModal(){
         return `<span class="imp-chip" title="${esc(TS4.AGE[n.idade]||'Fase desconhecida')}">${esc(nm(id))}${sp.length?esc(' ♥ '+sp.join(', ')):''}</span>`;}).join('')}</div></div>`).join('');
       const rel=new Set(); h.ids.forEach(i=>TS4.relatives(model,i).forEach(x=>{ if(!h.ids.includes(x)) rel.add(x); }));
       const relReal=[...rel].filter(x=>!model.nodes.get(x).placeholder).length, relPh=rel.size-relReal;
-      const relTxt=rel.size?`<p class="imp-mem">Parentes diretos em outras casas: ${relReal}${relPh?' · sem registro no save: '+relPh:''}</p>`:'';
+      const relTxt=rel.size?`<p class="imp-mem">Pais, filhos e cônjuges em outras casas: ${relReal}${relPh?' · sem registro no save: '+relPh:''}</p>`:'';
       return `<div class="imp-fam${on?' on':''}"><label class="imp-frow"><input type="checkbox" class="imp-chk" data-k="${esc(h.key)}" ${on?'checked':''}>
         <span class="imp-fn">${esc(h.label)}</span><span class="imp-fm">${h.real} Sim${h.real>1?'s':''}</span></label>
         <p class="imp-mem">${esc(nn.slice(0,6).join(', '))}${nn.length>6?' +'+(nn.length-6):''}</p>
@@ -4593,7 +4590,7 @@ function importModal(){
       body:`<div class="imp-stats"><div><b>${real}</b><span>Sims no save</span></div><div><b>${model.houses.length}</b><span>famílias (casas)</span></div><div><b>${maxG}</b><span>gerações</span></div><div><b>${ph}</b><span>sem registro</span></div></div>
       <p class="imp-note"><b>Nada vem marcado.</b> Cada item é uma casa do jogo. Marque as que você quer e as outras ficam de fora.</p>
       <div class="imp-tools"><input type="search" id="impQ" class="mm-inp" placeholder="Buscar família ou Sim pelo nome…" autocomplete="off"><button type="button" class="mm-btn out sm" id="impAll">Marcar as que aparecem</button><button type="button" class="mm-btn out sm" id="impNone">Limpar</button></div>
-      <label class="imp-opt"><input type="checkbox" id="impRel" class="imp-chk" checked><span>Trazer também os parentes diretos de outras casas (pais, avós, filhos, irmãos e cônjuges), para a árvore ficar completa</span></label>
+      <label class="imp-opt"><input type="checkbox" id="impRel" class="imp-chk"><span><b>Trazer também pais, filhos e cônjuges que moram em outras casas</b><br>Desmarcado, entra só quem mora nas casas que você escolher.</span></label>
       <div class="imp-list" id="impList"></div>
       ${ph?`<p class="imp-note">${ph===1?'1 Sim citado como pai ou mãe não está mais no save. Entra':`${ph} Sims citados como pai ou mãe não estão mais no save. Entram`} como <b>“Sim desconhecido”</b> só para manter o vínculo.</p>`:''}
       <p class="imp-note">A <b>carreira</b>, os <b>traços</b>, o <b>ocultismo</b>, quem é <b>falecido</b> e a <b>causa da morte</b> vêm do save, com os nomes usados no jogo (carreiras de mods ficam em branco). O save não traz <b>datas</b> nem <b>foto</b>: você ajusta depois. Sims já importados antes (${dupExisting}) não duplicam.</p>
