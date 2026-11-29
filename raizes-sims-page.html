@@ -108,6 +108,10 @@ svg.i{width:16px;height:16px;flex:none;stroke:currentColor;fill:none;stroke-widt
 .view{flex:1;min-height:0;display:flex;flex-direction:column;position:relative}
 .canvas-wrap{flex:1;min-height:0;overflow:auto;position:relative;cursor:grab}
 .canvas-wrap.panning{cursor:grabbing;user-select:none}
+/* linhas de filhos que dá para arrastar: realce ao passar o mouse e enquanto arrasta */
+.bar-hit{transition:stroke .15s}
+.bar-hit:hover,body.bar-drag .bar-hit:hover{stroke:rgba(155,123,234,.28)}
+body.bar-drag,body.bar-drag *{cursor:ns-resize!important;user-select:none}
 .sizer{position:relative;margin:0 auto}
 .stage{position:absolute;left:0;top:0;transform-origin:0 0}
 .stage svg{position:absolute;left:0;top:0;overflow:visible}
@@ -517,6 +521,10 @@ svg.i{width:16px;height:16px;flex:none;stroke:currentColor;fill:none;stroke-widt
 .form .ms-opt input{width:auto;padding:0;margin:0}
 .tip{position:fixed;background:#fff;color:var(--ink);padding:6px 10px;border-radius:8px;box-shadow:0 8px 20px -8px rgba(0,0,0,.35);font-size:12px;font-weight:600;pointer-events:none;z-index:70;white-space:nowrap;transform:translate(-50%,calc(-100% - 12px))}
 .toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#1f1f1f;color:#fff;padding:10px 16px;border-radius:10px;z-index:60;box-shadow:0 10px 30px -10px rgba(0,0,0,.5)}
+.toast.has-act{display:flex;align-items:center;gap:14px;padding:8px 8px 8px 16px}
+.toast.has-act.hidden{display:none}
+.toast-act{height:32px;padding:0 14px;border:0;border-radius:8px;background:var(--lime,#B5F25C);color:#1f1f1f;font:700 13px Inter,sans-serif;cursor:pointer;white-space:nowrap}
+.toast-act:hover{filter:brightness(.95)}
 .mnav{display:none}
 @media (max-width:900px){
 .mnav{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:40;background:rgba(255,255,255,.97);backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom));box-shadow:0 -8px 24px -12px rgba(8,0,50,.18)}
@@ -702,6 +710,10 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--lilac);outline-o
 .info dd.na{color:var(--ink-muted);font-style:italic}
 .info dd.trs{display:flex;flex-wrap:wrap;gap:6px}
 .info dd.trs span{display:inline-flex;align-items:center;height:26px;padding:0 10px;border-radius:999px;background:var(--lilac-soft);color:var(--lilac-deep);font:600 12px Inter,sans-serif}
+.info dd.trs span.xtra{display:none}
+.info dd.trs.open span.xtra{display:inline-flex}
+.trs-more{height:26px;padding:0 10px;border:0;border-radius:999px;background:transparent;color:var(--lilac-deep);font:600 12px Inter,sans-serif;cursor:pointer;text-decoration:underline;text-underline-offset:2px}
+.trs-more:hover{background:var(--soft)}
 .ficha .bio{margin:0;font-size:13px;line-height:1.5;color:var(--ink-muted)}
 .rel-block{display:flex;flex-direction:column;gap:8px}
 .rel-row{display:flex;align-items:center;justify-content:space-between}
@@ -881,6 +893,10 @@ select.mm-inp{appearance:auto}
 .vtog button{display:inline-flex;align-items:center;gap:6px;padding:0 12px;border:0;border-radius:9px;background:transparent;color:var(--ink-muted);font:600 13px Inter,sans-serif;cursor:pointer}
 .vtog button.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(8,0,50,.12)}
 .app.with-ficha .vtog .tlbl{display:none}
+/* telas médias: as ferramentas viram só ícone para o nome da família caber sem ser coberto */
+.hdr-l{overflow:hidden}
+@media (max-width:1240px){.vtog .tlbl,#addPersonBtn .tlbl{display:none}#addPersonBtn{padding:0 12px}.vtog button{padding:0 10px}}
+@media (max-width:1100px){#famMeta{display:none}.hdr{gap:16px}.hdr-r .toolbar{gap:8px}}
 .toolbar .hidden{display:none!important}
 #peopleView .main{background:#fff;margin:0!important;border-radius:0;box-shadow:none}
 .pbar{display:flex;align-items:center;gap:16px;padding:16px 24px;background:#fff;border-bottom:1px solid var(--line);flex-wrap:wrap;flex:none}
@@ -2011,6 +2027,17 @@ textarea.pm-in{height:96px;padding:12px 14px;resize:none;line-height:1.45}
 .pm-tr button{width:24px;height:24px;border:0;border-radius:50%;background:transparent;color:inherit;font-size:16px;line-height:1;cursor:pointer;display:grid;place-items:center}
 .pm-tr button:hover{background:rgba(58,45,143,.1)}
 .pm-tradd-w.pm-sel{position:static}
+.pm-sks{position:relative;z-index:24;display:flex;flex-direction:column;gap:8px}
+.pm-sks>.pm-tradd-w{align-self:flex-start}
+.pm-sk{display:flex;align-items:center;gap:10px;padding:6px 6px 6px 12px;border-radius:14px;background:var(--soft)}
+.pm-skn{flex:0 0 130px;min-width:0;font:600 13px Inter,sans-serif;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pm-skl{flex:1;display:flex;gap:3px;min-width:0}
+.pm-skl button{flex:1;min-width:0;max-width:30px;height:26px;border:0;border-radius:7px;background:#fff;color:var(--ink-muted);font:600 11px Inter,sans-serif;cursor:pointer;box-shadow:inset 0 0 0 1px #E4E0F2;transition:background .15s,color .15s}
+.pm-skl button:hover{box-shadow:inset 0 0 0 1.5px var(--lilac)}
+.pm-skl button.on{background:var(--lilac);color:#fff;box-shadow:none}
+.pm-skx{flex:none;width:26px;height:26px;border:0;border-radius:50%;background:transparent;color:var(--ink-muted);font-size:16px;line-height:1;cursor:pointer;display:grid;place-items:center}
+.pm-skx:hover{background:rgba(58,45,143,.1);color:var(--ink)}
+@media (max-width:560px){.pm-skn{flex-basis:90px}}
 .pm-tradd{height:34px;padding:0 14px;border-radius:999px;border:1.5px dashed #CFC9EA;background:#fff;color:var(--ink-muted);font:600 13px Inter,sans-serif;cursor:pointer}
 .pm-tradd:hover{border-color:var(--lilac);color:var(--ink)}
 .pm-tradd-w .pm-menu{left:0;right:0;width:auto}
@@ -2366,14 +2393,15 @@ LhamaTree
             <h1 id="famName"></h1>
             <span class="pill" id="famMeta"></span>
             <button class="ibtn" id="renameFamily" title="Editar família" aria-label="Editar família"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg></button>
+            <button class="ibtn" id="updateFamily" title="Atualizar do save: trazer Sims novos e o que mudou no jogo" aria-label="Atualizar do save"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.3-4.9L4 8"/><path d="M4 3v5h5"/><path d="M4 13a8 8 0 0 0 14.3 4.9L20 16"/><path d="M20 21v-5h-5"/></svg></button>
           </div>
         </div>
       </div>
       <div class="hdr-r">
         <div class="toolbar" id="treeTools">
           <div class="vtog" role="group" aria-label="Visualização">
-            <button type="button" data-vt="tree"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="5" rx="1.5"/><rect x="3" y="16" width="6" height="5" rx="1.5"/><rect x="15" y="16" width="6" height="5" rx="1.5"/><path d="M12 8v4M6 16v-4h12v4"/></svg><span class="tlbl">Árvore</span></button>
-            <button type="button" data-vt="people"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span class="tlbl">Sims</span></button>
+            <button type="button" data-vt="tree" title="Ver como árvore" aria-label="Árvore"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="5" rx="1.5"/><rect x="3" y="16" width="6" height="5" rx="1.5"/><rect x="15" y="16" width="6" height="5" rx="1.5"/><path d="M12 8v4M6 16v-4h12v4"/></svg><span class="tlbl">Árvore</span></button>
+            <button type="button" data-vt="people" title="Ver como lista de Sims" aria-label="Sims"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span class="tlbl">Sims</span></button>
           </div>
           <div class="seg tree-only" role="group" aria-label="Zoom da árvore">
             <button id="zoomOut" title="Diminuir zoom" aria-label="Diminuir zoom"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg></button>
@@ -2386,7 +2414,7 @@ LhamaTree
             <button id="zoomFit" title="Ajustar à tela"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/></svg><span class="tlbl">Ajustar</span></button>
           </div>
           <div class="seg tree-only" role="group" aria-label="Baixar"><button type="button" id="dlTreeBtn" title="Baixar árvore em PNG ou PDF" aria-label="Baixar árvore"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v12M7 11l5 5 5-5M4 20h16"/></svg><span class="tlbl">Baixar</span></button></div>
-          <button class="btn dark" id="addPersonBtn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span class="tlbl">Novo Sim</span></button>
+          <button class="btn dark" id="addPersonBtn" title="Novo Sim" aria-label="Novo Sim"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span class="tlbl">Novo Sim</span></button>
         </div>
       </div>
     </header>
@@ -2642,6 +2670,13 @@ function computeLayout(){
   const uf={}; people.forEach(p=>uf[p.id]=p.id);
   const find=x=>{while(uf[x]!==x)x=uf[x];return x};
   rs.forEach(r=>{if(r.type==='spouse'){const x=find(r.a),y=find(r.b);if(x!==y)uf[x]=y}});
+  /* quem tem filho junto fica lado a lado mesmo sem ser casal (sem aliança): os filhos descem do meio dos dois */
+  const inFam=new Set(people.map(p=>p.id)), parOf={};
+  rs.forEach(r=>{ if(r.type==='parent'&&inFam.has(r.a)&&inFam.has(r.b)) (parOf[r.b]=parOf[r.b]||[]).push(r.a); });
+  const coPairs=[], seenCo=new Set();
+  Object.values(parOf).forEach(ps=>{ if(ps.length!==2) return; const [a,b]=ps; const k=[a,b].sort().join('|'); if(seenCo.has(k)) return; seenCo.add(k);
+    if(!rs.some(r=>r.type==='spouse'&&((r.a===a&&r.b===b)||(r.a===b&&r.b===a)))) coPairs.push({type:'spouse',a,b,coparent:true});
+    const x=find(a),y=find(b); if(x!==y) uf[x]=y; });
 
   const units={}, unitOf={};
   people.forEach(p=>{
@@ -2653,13 +2688,14 @@ function computeLayout(){
   // ordena o casal: quem tem mais cônjuges fica no meio; ex e divorciados de um lado, parceiros atuais do outro
   U.forEach(u=>{
     if(u.members.length<3) return;
-    const ms=u.members, srs=rs.filter(r=>r.type==='spouse'&&ms.includes(r.a)&&ms.includes(r.b));
+    const ms=u.members, srs=[...rs,...coPairs].filter(r=>r.type==='spouse'&&ms.includes(r.a)&&ms.includes(r.b));
     const deg={}; ms.forEach(m=>deg[m]=0); srs.forEach(r=>{deg[r.a]++;deg[r.b]++;});
     const hub=ms.reduce((h,m)=>deg[m]>deg[h]?m:h,ms[0]);
     if(deg[hub]===ms.length-1){
       const relOf=m=>srs.find(r=>(r.a===hub&&r.b===m)||(r.b===hub&&r.a===m));
       const others=ms.filter(m=>m!==hub);
-      u.members=[...others.filter(m=>isPastCouple(relOf(m))),hub,...others.filter(m=>!isPastCouple(relOf(m)))];
+      const past=m=>{ const r=relOf(m); return isPastCouple(r)||!!(r&&r.coparent); };
+      u.members=[...others.filter(past),hub,...others.filter(m=>!past(m))];
     } else {
       // corrente de casais (A–B–C): percorre a partir de uma ponta
       const start=ms.find(m=>deg[m]===1)||ms[0], out=[start], seen=new Set(out);
@@ -2680,7 +2716,7 @@ function computeLayout(){
   U.forEach(u=>{ if(u.primary) units[u.primary].children.push(u); });
   // com mais de um parceiro, os filhos ficam embaixo do casal de onde vieram
   U.forEach(u=>{
-    if(u.members.length<3||u.children.length<2) return;
+    if(u.members.length<2||u.children.length<2) return;
     const key=c=>{ const ps=rs.filter(r=>r.type==='parent'&&c.members.includes(r.b)&&u.members.includes(r.a)).map(r=>u.members.indexOf(r.a)); return ps.length?ps.reduce((s,x)=>s+x,0)/ps.length:u.members.length/2; };
     u.children.sort((a,b)=>key(a)-key(b));
   });
@@ -2881,6 +2917,8 @@ function renderTopbar(){
   $$('.tree-only').forEach(x=>x.classList.toggle('hidden',ui.view!=='tree'));
   $$('[data-vt]').forEach(x=>{ const on=x.dataset.vt===ui.view; x.classList.toggle('on',on); x.setAttribute('aria-pressed',String(on)); });
 }
+/* altura de cada linha de filhos: cada grupo (filhos dos mesmos pais) tem a sua; sem ajuste próprio usa a do grupo inteiro */
+const barOf=(per,k)=>per&&per.bars&&per.bars[k]!=null?per.bars[k]:((per&&per.bar)||0);
 /* geometria das ligações pai/filho: sempre saem e chegam em Sims */
 function unitConn(u){
   const ks=u.children.filter(c=>c.depth===u.depth+1);
@@ -2920,14 +2958,16 @@ function renderTree(){
   const add=(obj,col,d)=>{obj[col]=(obj[col]||'')+d};
   L.units.forEach(u=>{
     const cn=unitConn(u);
-    if(cn&&u.members.length>2){
+    /* filhos de pais diferentes dentro do mesmo grupo (ex.: meio-irmãos): cada grupo desce dos seus próprios pais */
+    const mixed=cn&&u.members.length===2&&new Set(cn.kids.map(k=>rls().filter(r=>r.type==='parent'&&r.b===k.id&&u.members.includes(r.a)).map(r=>r.a).sort().join('|'))).size>1;
+    if(cn&&(u.members.length>2||mixed)){
       // vários parceiros: cada grupo de filhos desce do seu próprio casal
       const {kids,yStart,cTop}=cn, rs2=rls();
       const fw=LK.shape==='polaroid'?120:FRAME, inset=(CARD_W-fw)/2;
       const deg=m=>rs2.filter(r=>r.type==='spouse'&&(r.a===m||r.b===m)).length;
       const groups={};
       kids.forEach(k=>{ const ps=rs2.filter(r=>r.type==='parent'&&r.b===k.id&&u.members.includes(r.a)).map(r=>r.a).sort(); (groups[ps.join('|')]=groups[ps.join('|')]||{ps,kids:[]}).kids.push(k); });
-      const bar=(byId(u.members[0])||{}).bar||0;
+      const first=byId(u.members[0])||{};
       Object.values(groups).sort((a,b)=>a.kids[0].x-b.kids[0].x).forEach((gr,gi)=>{
         let ax, ay;
         const sr=gr.ps.length===2&&rs2.find(r=>r.type==='spouse'&&gr.ps.includes(r.a)&&gr.ps.includes(r.b));
@@ -2938,11 +2978,19 @@ function renderTree(){
         } else {
           const pp=(gr.ps.length?gr.ps:[u.members[0]]).map(m=>L.pos[m]);
           ax=pp.reduce((s,p)=>s+p.x+CARD_W/2,0)/pp.length; ay=Math.max(...pp.map(p=>p.y))+CARD_H+2;
+          /* pais sem vínculo de casal: uma barra curta liga os dois e os filhos descem do meio dela */
+          if(pp.length>1){ const c0=colorOf(ax), yb=ay+14; pp.forEach(p=>add(par,c0,`M${p.x+CARD_W/2} ${p.y+CARD_H+2}V${yb}`)); add(par,c0,`M${Math.min(...pp.map(p=>p.x))+CARD_W/2} ${yb}H${Math.max(...pp.map(p=>p.x))+CARD_W/2}`); ay=yb; }
         }
-        const col=colorOf(ax), midY=(yStart+cTop)/2+bar+gi*12, xs=[ax,...gr.kids.map(k=>k.x)];
+        const gk=gr.ps.join("|")||"_", bar=barOf(first,gk), col=colorOf(ax), midY=(yStart+cTop)/2+bar+gi*18, xs=[ax,...gr.kids.map(k=>k.x)];
         if(LK.lineStyle==='curva') gr.kids.forEach(k=>{ const cy=(ay+k.y)/2; add(par,col,`M${ax} ${ay}C${ax} ${cy} ${k.x} ${cy} ${k.x} ${k.y}`); });
         else { add(par,col,`M${ax} ${ay}V${midY}M${Math.min(...xs)} ${midY}H${Math.max(...xs)}`); gr.kids.forEach(k=>add(par,col,`M${k.x} ${midY}V${k.y}`)); }
-        barHits+=`<path d="M${Math.min(...xs)-8} ${midY}H${Math.max(...xs)+8}" fill="none" stroke="rgba(0,0,0,0)" stroke-width="14" data-bar="${u.members[0]}" style="cursor:ns-resize"/>`;
+        barHits+=`<path d="M${Math.min(...xs)-8} ${midY}H${Math.max(...xs)+8}" fill="none" class="bar-hit" stroke="rgba(0,0,0,0)" stroke-width="18" vector-effect="non-scaling-stroke" stroke-linecap="round" data-tip="Arraste para subir ou descer · clique duplo volta ao lugar" data-bar="${u.members[0]}" data-bk="${esc(gk)}" data-base="${(yStart+cTop)/2+gi*18}" style="cursor:ns-resize"/>`;
+        /* ícone de irmãos entre os filhos dos mesmos pais, como no casal simples */
+        const sk=[...gr.kids].sort((a,b)=>a.x-b.x);
+        for(let i=0;i<sk.length-1;i++){
+          const bx=(sk[i].x+sk[i+1].x)/2;
+          spouseBadges.push(`<span class="spouse-badge" data-tip="Irmãos" data-bar="${u.members[0]}" data-bk="${esc(gk)}" data-base="${(yStart+cTop)/2+gi*18}" style="left:${bx}px;top:${midY}px;background:transparent;box-shadow:none;width:auto;height:auto;pointer-events:auto;cursor:ns-resize"><img src="${SIB_ICON}" alt="" style="width:36px;height:36px;object-fit:contain;display:block"></span>`);
+        }
       });
     } else if(cn){
       const {kids,pp,tx,yStart,cTop}=cn;
@@ -2961,7 +3009,7 @@ function renderTree(){
       }
       const hx1=Math.min(...xs), hx2=Math.max(...xs);
       const hw=hx2-hx1<16?[tx-8,tx+8]:[hx1,hx2];
-      barHits+=`<path d="M${hw[0]} ${midY}H${hw[1]}" fill="none" stroke="rgba(0,0,0,0)" stroke-width="14" data-bar="${u.members[0]}" style="cursor:ns-resize"/>`;
+      barHits+=`<path d="M${hw[0]} ${midY}H${hw[1]}" fill="none" class="bar-hit" stroke="rgba(0,0,0,0)" stroke-width="18" vector-effect="non-scaling-stroke" stroke-linecap="round" data-tip="Arraste para subir ou descer · clique duplo volta ao lugar" data-bar="${u.members[0]}" style="cursor:ns-resize"/>`;
       const sk=[...kids].sort((a,b)=>a.x-b.x);
       for(let i=0;i<sk.length-1;i++){
         const bx=(sk[i].x+sk[i+1].x)/2;
@@ -3243,6 +3291,17 @@ function renderPeople(){
           <span class="vinc" title="Vínculos">${n}${LINK}</span></button>`;
       }).join('')}</div></section>`).join(''):'<div class="pempty"><b>Ninguém encontrado</b><span>Tente outro nome ou outra geração.</span></div>';
 }
+/* habilidade guardada como "Carisma 3/10" (ou só "Carisma", sem nível) */
+function parseSkill(s){ const m=/^(.*\S)\s+(\d{1,2})\/(\d{1,2})$/.exec(String(s||'').trim()); return m?{name:m[1],lv:+m[2],max:+m[3]}:{name:String(s||'').trim(),lv:0,max:10}; }
+function skillLabel(s){ const k=parseSkill(s); return k.lv?`${k.name} · nível ${k.lv}`:k.name; }
+/* lista de etiquetas na ficha; passando de CHIPS_MAX aparece "Ver mais" */
+const CHIPS_MAX=6; ui.more=ui.more||new Set();
+function chipsDD(p,key,list){
+  list=(list||[]).filter(Boolean);
+  if(!list.length) return '<dd class="na">Não informado</dd>';
+  const k=p.id+':'+key, open=ui.more.has(k), extra=list.length-CHIPS_MAX;
+  return `<dd class="trs${open?' open':''}">${list.map((t,i)=>`<span${i>=CHIPS_MAX?' class="xtra"':''}>${esc(t)}</span>`).join('')}${extra>0?`<button type="button" class="trs-more" data-more="${esc(k)}" aria-expanded="${open}">${open?'Ver menos':`Ver mais (+${extra})`}</button>`:''}</dd>`;
+}
 function renderFicha(){
   const f=$('#ficha');
   const p=ui.selected&&byId(ui.selected);
@@ -3280,19 +3339,19 @@ function renderFicha(){
       </section>
       <section class="sc-sec">
         <div class="box-h"><h3>Informações</h3></div>
-        <dl class="info"><dt>Carreira</dt>${dd(p.career)}<dt>Mundo</dt>${dd(p.world)}<dt>Ocultismo</dt>${dd(p.occult&&p.occult!=='Nenhum'?p.occult:'')}<dt>Traços</dt>${(p.traits||[]).length?`<dd class="trs">${p.traits.map(t=>`<span>${esc(t)}</span>`).join('')}</dd>`:dd('')}</dl>
+        <dl class="info"><dt>Carreira</dt>${dd(p.career)}<dt>Aspiração</dt>${dd(p.aspiration)}<dt>Mundo</dt>${dd(p.world)}<dt>Ocultismo</dt>${dd(p.occult&&p.occult!=='Nenhum'?p.occult:'')}<dt>Traços</dt>${chipsDD(p,'traits',p.traits)}<dt>Habilidades</dt>${chipsDD(p,'skills',(p.skills||[]).map(skillLabel))}</dl>
         ${p.bio?`<p class="bio">${esc(p.bio)}</p>`:''}
       </section>
       <section class="sc-sec">
         <div class="box-h"><h3>Família</h3></div>
-        ${blk('Pais',parentRels.map(r=>chip(byId(r.a),r.id)),'parent')}
+        ${blk('Pais',parentRels.map(r=>chip(byId(r.a),r.id,r.adoptive?(byId(r.a).gender==='Feminino'?'Mãe adotiva':byId(r.a).gender==='Masculino'?'Pai adotivo':'Pai/mãe adotivo(a)'):'')),'parent')}
         <div class="divider"></div>
         ${blk('Cônjuges e parceiros',spouseRels.map(r=>chip(byId(r.a===p.id?r.b:r.a),r.id,'',relIco(r.icon||CASADO_ICON))),'spouse')}
         ${otherLinks.length?`<div class="divider"></div>${blk('Outros vínculos',otherLinks.map(r=>chip(byId(r.a===p.id?r.b:r.a),r.id,r.label||'Vínculo',relIco(r.icon))),null)}`:''}
         <div class="divider"></div>
-        ${blk('Irmãos',[...siblingsOf(p.id).map(id=>chip(byId(id))),...sibLinks.map(r=>chip(byId(r.a===p.id?r.b:r.a),r.id,'',SIB_ICON))],'sibling')}
+        ${blk('Irmãos',[...siblingsOf(p.id).map(id=>chip(byId(id),null,sibAdoptive(p.id,id)?adoLabel(byId(id)):'')),...sibLinks.map(r=>{ const o=byId(r.a===p.id?r.b:r.a); return chip(o,r.id,r.adoptive?adoLabel(o):'',SIB_ICON); })],'sibling')}
         <div class="divider"></div>
-        ${blk('Filhos',kidRels.map(r=>chip(byId(r.b),r.id)),'child')}
+        ${blk('Filhos',kidRels.map(r=>chip(byId(r.b),r.id,r.adoptive?adoLabel(byId(r.b)):'')),'child')}
       </section>
     </div>
     <div class="sc-foot">
@@ -3333,7 +3392,8 @@ const wrap=$('#canvasWrap');
 let pan=null, panMoved=false;
 wrap.addEventListener('pointerdown',e=>{
   panMoved=false;
-  if(e.button!==0||e.target.closest('.node,.node-more,.node-del,.node-menu,.spouse-badge')) return;
+  /* segurar uma linha (ou o ícone dela) mexe só a linha, nunca a tela */
+  if(e.button!==0||e.target.closest('.node,.node-more,.node-del,.node-menu,.spouse-badge,[data-bar]')) return;
   pan={x:e.clientX,y:e.clientY,l:wrap.scrollLeft,t:wrap.scrollTop};
 });
 window.addEventListener('pointermove',e=>{
@@ -3355,15 +3415,30 @@ function select(id,center){
   ui.selected=id; ui.menu=null; render();
   if(center) requestAnimationFrame(()=>centerOn(id));
 }
-function toast(msg){
-  const t=$('#toast'); t.textContent=msg; t.classList.remove('hidden');
-  clearTimeout(toast._t); toast._t=setTimeout(()=>t.classList.add('hidden'),2600);
+/* aviso rápido; com action aparece um botão (ex.: "Desfazer") e o aviso fica mais tempo na tela */
+function toast(msg,action){
+  const t=$('#toast'); t.textContent=msg; t.classList.toggle('has-act',!!action);
+  if(action){ const b=document.createElement('button'); b.type='button'; b.className='toast-act'; b.textContent=action.label;
+    b.onclick=()=>{ clearTimeout(toast._t); t.classList.add('hidden'); action.onClick(); }; t.appendChild(b); }
+  t.classList.remove('hidden');
+  clearTimeout(toast._t); toast._t=setTimeout(()=>t.classList.add('hidden'),action?(action.ms||8000):2600);
 }
 function deletePerson(id){
-  db.people=db.people.filter(p=>p.id!==id);
+  const idx=db.people.findIndex(p=>p.id===id); if(idx<0) return;
+  const person=db.people[idx], rels=db.rels.filter(r=>r.a===id||r.b===id), wasSel=ui.selected===id;
+  db.people.splice(idx,1);
   db.rels=db.rels.filter(r=>r.a!==id&&r.b!==id);
-  if(ui.selected===id) ui.selected=null;
-  commit(); toast('Sim excluído.');
+  if(wasSel) ui.selected=null;
+  commit();
+  toast(`${person.first||'Sim'} foi excluíd${person.gender==='Masculino'?'o':person.gender==='Feminino'?'a':'o(a)'}.`,{label:'Desfazer',onClick:()=>{
+    if(db.people.some(p=>p.id===id)) return;
+    /* volta para o mesmo lugar, com os mesmos vínculos (só os que ainda fazem sentido) */
+    db.people.splice(Math.min(idx,db.people.length),0,person);
+    const ok=new Set(db.people.map(p=>p.id)), have=new Set(db.rels.map(r=>r.id));
+    rels.forEach(r=>{ if(ok.has(r.a)&&ok.has(r.b)&&!have.has(r.id)) db.rels.push(r); });
+    if(db.families.some(f=>f.id===person.familyId)){ db.activeFamily=person.familyId; ui.selected=id; }
+    commit(); toast(`${person.first||'Sim'} voltou para a árvore.`);
+  }});
 }
 function confirmDeleteNode(id){ askDeletePerson(id); }
 function deleteFamily(id){
@@ -3535,7 +3610,7 @@ function askDeletePerson(id,after){
   const per=byId(id); if(!per) return;
   const nr=db.rels.filter(r=>r.a===id||r.b===id).length;
   confirmModal({title:`Excluir ${esc(per.first||fullName(per))}?`,ok:'Excluir Sim',thumbs:per.photo?[per.photo]:[],
-    text:`<b>${esc(fullName(per))}</b> sai da árvore${nr?`, junto com ${nr} ${nr===1?'vínculo':'vínculos'} (pais, filhos, cônjuges). Os outros Sims continuam`:''}. Não dá para desfazer.`,
+    text:`<b>${esc(fullName(per))}</b> sai da árvore${nr?`, junto com ${nr} ${nr===1?'vínculo':'vínculos'} (pais, filhos, cônjuges). Os outros Sims continuam`:''}. Logo depois de excluir, você ainda pode desfazer.`,
     onOk:()=>{ closeModal(); deletePerson(id); if(after) after(); }});
 }
 
@@ -3680,7 +3755,8 @@ const REL_GROUPS=[
   {title:'Já foi',labels:['Ex','Divorciado','Viúvo(a)'],tile:['#F1F0F6','#4A4766']},
   {title:'Outros laços',labels:null,tile:['#F3ECFF','#3A2D8F']}
 ];
-const REL_HIDDEN=new Set(['Sócio(a)','Parceiro','Companheiro(a)']);
+/* fora da lista do modal de cônjuge (irmão tem botão próprio; amigos e vizinho não são laço de casal) — vínculos que já existem continuam aparecendo */
+const REL_HIDDEN=new Set(['Sócio(a)','Parceiro','Companheiro(a)','Irmão/irmã','Amigos','Vizinho(a)']);
 function relGroups(idxs){
   idxs=idxs.filter(i=>!REL_HIDDEN.has(REL_TYPES[i].label));
   const named=new Set(REL_GROUPS.flatMap(g=>g.labels||[]));
@@ -3854,7 +3930,7 @@ function personForm(p,preset){
   const toBR=iso=>/^\d{4}-\d{2}-\d{2}$/.test(iso||'')?iso.slice(8)+'/'+iso.slice(5,7)+'/'+iso.slice(0,4):'';
   const toISO=t=>{ const m=/^(\d{2})\/(\d{2})\/(\d{4})$/.exec(t||''); if(!m) return ''; const d=new Date(+m[3],+m[2]-1,+m[1]); return d.getFullYear()===+m[3]&&d.getMonth()===+m[2]-1&&d.getDate()===+m[1]?`${m[3]}-${m[2]}-${m[1]}`:null; };
   const mask=t=>{ const d=t.replace(/\D/g,'').slice(0,8); return d.length>4?d.slice(0,2)+'/'+d.slice(2,4)+'/'+d.slice(4):d.length>2?d.slice(0,2)+'/'+d.slice(2):d; };
-  const S={first:v.first||'',last:v.last||'',vivo:v.status!=='Falecido',gender:v.gender||'Não definido',career:v.career||'',world:v.world||'',occult:v.occult||'Nenhum',bio:v.bio||'',stage:v.stage||'Adulto',birth:toBR(v.birthDate),death:toBR(v.deathDate),cause:!v.causeOfDeath?'Não informada':CAUSES_OF_DEATH.includes(v.causeOfDeath)?v.causeOfDeath:'Outra',causeTxt:v.causeOfDeath&&!CAUSES_OF_DEATH.includes(v.causeOfDeath)?v.causeOfDeath:'',traits:Array.isArray(v.traits)?v.traits.slice():[],trOpen:false,photo:v.photo||null,open:null};
+  const S={first:v.first||'',last:v.last||'',vivo:v.status!=='Falecido',gender:v.gender||'Não definido',career:v.career||'',world:v.world||'',occult:v.occult||'Nenhum',bio:v.bio||'',stage:v.stage||'Adulto',birth:toBR(v.birthDate),death:toBR(v.deathDate),cause:!v.causeOfDeath?'Não informada':CAUSES_OF_DEATH.includes(v.causeOfDeath)?v.causeOfDeath:'Outra',causeTxt:v.causeOfDeath&&!CAUSES_OF_DEATH.includes(v.causeOfDeath)?v.causeOfDeath:'',traits:Array.isArray(v.traits)?v.traits.slice():[],trOpen:false,skills:(Array.isArray(v.skills)?v.skills:[]).map(parseSkill).filter(s=>s.name).reduce((a,s)=>{ const o=a.find(x=>x.name.toLowerCase()===s.name.toLowerCase()); if(!o) a.push(s); else if(s.lv>o.lv) Object.assign(o,s); return a; },[]),skOpen:false,photo:v.photo||null,open:null};
   const X='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
   const CH='<svg class="pm-chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
   const CK='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>';
@@ -3877,6 +3953,7 @@ function personForm(p,preset){
           <div class="pm-g2">${fdSel('career')}${fdSel('world')}</div>
           <div class="pm-g2">${fdSel('occult')}<div></div></div>
           <div class="pm-fd"><span class="pm-lb">Traços de personalidade <span class="pm-opt">(opcional, até 5)</span></span><div class="pm-trs" id="pmTraits"></div></div>
+          <div class="pm-fd"><span class="pm-lb">Habilidades <span class="pm-opt">(opcional, nível de 1 a 10)</span></span><div class="pm-sks" id="pmSkills"></div></div>
           <div class="pm-fd"><label for="pmBio">Biografia <span class="pm-opt">(opcional)</span></label><textarea id="pmBio" class="pm-in" maxlength="300" placeholder="Conte um pouco da história deste Sim...">${esc(S.bio)}</textarea><span class="pm-cnt" id="pmCnt">0/300</span></div>
         </div>
         <div class="pm-sec"><div class="pm-sh">Fase de vida e datas</div>
@@ -3923,7 +4000,7 @@ function personForm(p,preset){
     const traitOptions=()=>{ const sx=S.gender==='Feminino'?8192:4096; return [...new Set(Object.values(TS4.TRAITS).map(t=>TS4.genderName(t,sx)))].sort((a,b)=>a.localeCompare(b,'pt-BR')); };
     const trOps=q=>{ const qq=(q||'').trim().toLowerCase(); const list=traitOptions().filter(t=>!S.traits.includes(t)&&(!qq||t.toLowerCase().includes(qq)));
       const custom=qq&&!traitOptions().some(t=>t.toLowerCase()===qq)&&!S.traits.some(t=>t.toLowerCase()===qq)?`<button type="button" class="pm-op" data-trpick="${esc(q.trim())}"><span class="pm-dot" style="background:#F3ECFF;color:#3A2D8F">+</span>Usar “${esc(q.trim())}”</button>`:'';
-      return custom+(list.map((t,i)=>`<button type="button" class="pm-op" style="animation-delay:${Math.min(i,12)*22}ms" data-trpick="${esc(t)}"><span class="pm-dot" style="background:#F3ECFF;color:#3A2D8F">${esc(t[0])}</span>${esc(t)}</button>`).join('')||(custom?'':'<div class="pm-none">Nada encontrado</div>')); };
+      return (list.map((t,i)=>`<button type="button" class="pm-op" style="animation-delay:${Math.min(i,12)*22}ms" data-trpick="${esc(t)}"><span class="pm-dot" style="background:#F3ECFF;color:#3A2D8F">${esc(t[0])}</span>${esc(t)}</button>`).join('')||(custom?'':'<div class="pm-none">Nada encontrado</div>'))+custom; };
     function paintTraits(){
       const box2=$('#pmTraits'); if(!box2) return;
       const full=S.traits.length>=TR_MAX;
@@ -3933,6 +4010,32 @@ function personForm(p,preset){
       if(S.trOpen){ const qi=box2.querySelector('[data-trq]'); if(qi) setTimeout(()=>qi.focus({preventScroll:true}),30);
         const m=box2.querySelector('.pm-menu'), sc=$('#pmForm'); if(m&&sc){ const mb=m.getBoundingClientRect(), sb=sc.getBoundingClientRect(); if(mb.bottom>sb.bottom) m.scrollIntoView({block:'nearest'}); } }
     }
+    /* habilidades: uma linha por habilidade, com o nível escolhido em botões de 1 até o máximo dela */
+    const SK_MAX=30;
+    const skDefs=(()=>{ const m=new Map(); for(const v of Object.values(TS4.SKILLS)){ const [n,t]=v.split('|'); const mx=(TS4.SKILL_LV[t]||[]).length||10; if(!m.has(n)||mx>m.get(n)) m.set(n,mx); } return m; })();
+    const skMax=n=>skDefs.get(n)||10;
+    const skOps=q=>{ const qq=(q||'').trim().toLowerCase(); const have=new Set(S.skills.map(s=>s.name.toLowerCase()));
+      const list=[...skDefs.keys()].filter(n=>!have.has(n.toLowerCase())&&(!qq||n.toLowerCase().includes(qq))).sort((a,b)=>a.localeCompare(b,'pt-BR'));
+      const custom=qq&&![...skDefs.keys()].some(n=>n.toLowerCase()===qq)&&!have.has(qq)?`<button type="button" class="pm-op" data-skpick="${esc(q.trim())}"><span class="pm-dot" style="background:#F3ECFF;color:#3A2D8F">+</span>Usar “${esc(q.trim())}”</button>`:'';
+      return (list.map((n,i)=>`<button type="button" class="pm-op" style="animation-delay:${Math.min(i,12)*22}ms" data-skpick="${esc(n)}"><span class="pm-dot" style="background:#F3ECFF;color:#3A2D8F">${esc(n[0])}</span>${esc(n)}</button>`).join('')||(custom?'':'<div class="pm-none">Nada encontrado</div>'))+custom; };
+    function paintSkills(){
+      const el=$('#pmSkills'); if(!el) return;
+      S.skills.forEach(s=>{ if(!s.lv) s.max=skMax(s.name); });
+      el.innerHTML=S.skills.map((s,i)=>`<div class="pm-sk"><span class="pm-skn" title="${esc(s.name)}">${esc(s.name)}</span><div class="pm-skl" role="radiogroup" aria-label="Nível de ${esc(s.name)}">${Array.from({length:s.max},(_,k)=>`<button type="button" role="radio" aria-checked="${k+1===s.lv}" class="${k<s.lv?'on':''}" data-sklv="${i}:${k+1}" title="Nível ${k+1}">${k+1}</button>`).join('')}</div><button type="button" class="pm-skx" data-skrm="${i}" aria-label="Remover ${esc(s.name)}">×</button></div>`).join('')+
+        (S.skills.length>=SK_MAX?'':`<div class="pm-sel pm-tradd-w${S.skOpen?' open':''}"><button type="button" class="pm-tradd" data-skadd aria-haspopup="listbox" aria-expanded="${S.skOpen}">+ Adicionar habilidade</button>${S.skOpen?`<div class="pm-menu" role="listbox"><label class="pm-srch"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input type="text" placeholder="Buscar ou escrever uma habilidade" data-skq autocomplete="off"></label><div class="pm-ops" id="pmSkOps">${skOps('')}</div></div>`:''}</div>`);
+      if(S.skOpen){ const qi=el.querySelector('[data-skq]'); if(qi) setTimeout(()=>qi.focus({preventScroll:true}),30);
+        const m=el.querySelector('.pm-menu'), sc=$('#pmForm'); if(m&&sc){ const mb=m.getBoundingClientRect(), sb=sc.getBoundingClientRect(); if(mb.bottom>sb.bottom) m.scrollIntoView({block:'nearest'}); } }
+    }
+    box.addEventListener('input',e=>{ if(e.target.matches('[data-skq]')){ const o=$('#pmSkOps'); if(o) o.innerHTML=skOps(e.target.value); } });
+    box.addEventListener('keydown',e=>{ if(e.key==='Enter'&&e.target.matches('[data-skq]')){ e.preventDefault(); e.stopPropagation(); const b=$('#pmSkOps .pm-op'); if(b) b.click(); } if(e.key==='Escape'&&S.skOpen){ e.stopPropagation(); S.skOpen=false; paintSkills(); } },true);
+    box.addEventListener('click',e=>{
+      if(S.skOpen&&!e.target.closest('#pmSkills')){ S.skOpen=false; paintSkills(); return; }
+      const b=e.target.closest('[data-skadd],[data-skrm],[data-skpick],[data-sklv]'); if(!b) return;
+      if(b.dataset.skadd!==undefined){ S.skOpen=!S.skOpen; paintSkills(); return; }
+      if(b.dataset.skrm!==undefined){ S.skills.splice(+b.dataset.skrm,1); paintSkills(); return; }
+      if(b.dataset.sklv){ const [i,lv]=b.dataset.sklv.split(':').map(Number); if(S.skills[i]) S.skills[i].lv=lv; paintSkills(); return; }
+      if(b.dataset.skpick!==undefined){ const n=b.dataset.skpick.trim().slice(0,40); if(n&&!S.skills.some(s=>s.name.toLowerCase()===n.toLowerCase())) S.skills.push({name:n,lv:1,max:skMax(n)}); S.skOpen=false; paintSkills(); }
+    });
     box.addEventListener('input',e=>{ if(e.target.matches('[data-trq]')){ const o=$('#pmTrOps'); if(o) o.innerHTML=trOps(e.target.value); } });
     box.addEventListener('keydown',e=>{ if(e.key==='Enter'&&e.target.matches('[data-trq]')){ e.preventDefault(); e.stopPropagation(); const b=$('#pmTrOps .pm-op'); if(b) b.click(); } if(e.key==='Escape'&&S.trOpen){ e.stopPropagation(); S.trOpen=false; paintTraits(); } },true);
     box.addEventListener('click',e=>{
@@ -3943,7 +4046,7 @@ function personForm(p,preset){
       if(b.dataset.trpick!==undefined){ const v=b.dataset.trpick.trim().slice(0,40); if(v&&!S.traits.includes(v)&&S.traits.length<TR_MAX) S.traits.push(v); S.trOpen=false; paintTraits(); }
     });
     $('#pmCnt').textContent=S.bio.length+'/300';
-    paintCard(); paintSeg(); paintPhases(); paintSels(); paintTraits();
+    paintCard(); paintSeg(); paintPhases(); paintSels(); paintTraits(); paintSkills();
     $('#pmFn').oninput=e=>{ S.first=e.target.value; paintCard(); };
     $('#pmLn').oninput=e=>{ S.last=e.target.value; paintCard(); };
     $('#pmBio').oninput=e=>{ S.bio=e.target.value; $('#pmCnt').textContent=S.bio.length+'/300'; };
@@ -3962,7 +4065,7 @@ function personForm(p,preset){
       if(birth===null){ toast('Use o nascimento no formato dd/mm/aaaa.'); return; }
       if(death===null){ toast('Use o falecimento no formato dd/mm/aaaa.'); return; }
       if(birth&&death&&death<birth){ toast('A data de falecimento é anterior ao nascimento.'); return; }
-      const data={first,last:S.last.trim(),avatar:'',gender:S.gender,status:S.vivo?'Vivo':'Falecido',stage:S.stage,birthDate:birth,deathDate:S.vivo?'':death,causeOfDeath:S.vivo?'':(S.cause==='Outra'&&S.causeTxt.trim()?S.causeTxt.trim():(S.cause||'')),bio:S.bio.trim(),traits:S.traits.slice(),aspiration:v.aspiration||'',career:S.career,skills:v.skills,world:S.world,occult:S.occult,photo:S.photo};
+      const data={first,last:S.last.trim(),avatar:'',gender:S.gender,status:S.vivo?'Vivo':'Falecido',stage:S.stage,birthDate:birth,deathDate:S.vivo?'':death,causeOfDeath:S.vivo?'':(S.cause==='Outra'&&S.causeTxt.trim()?S.causeTxt.trim():(S.cause||'')),bio:S.bio.trim(),traits:S.traits.slice(),aspiration:v.aspiration||'',career:S.career,skills:S.skills.map(s=>s.lv?`${s.name} ${Math.min(s.lv,s.max)}/${s.max}`:s.name),world:S.world,occult:S.occult,photo:S.photo};
       if(p){ Object.assign(p,data); ui.selected=p.id; closeModal(); commit(); toast('Alterações salvas.'); return; }
       const np={id:uid(),familyId:db.activeFamily,...data};
       db.people.push(np);
@@ -3999,16 +4102,22 @@ function personForm(p,preset){
   });
 }
 
-function addSibling(baseId,otherId){
+/* irmão adotivo: os pais do Sim viram pais adotivos dele (sem pais na árvore, fica o vínculo de irmão marcado como adotivo) */
+function addSibling(baseId,otherId,adoptive){
   let added=0;
   parentsOf(baseId).forEach(pr=>{
-    if(!relError('parent',otherId,pr)){ db.rels.push(makeRel('parent',otherId,pr)); added++; }
+    if(!relError('parent',otherId,pr)){ const r=makeRel('parent',otherId,pr); if(adoptive) r.adoptive=true; db.rels.push(r); added++; }
   });
   if(!added){
     const t=REL_TYPES.find(x=>x.label==='Irmão/irmã');
-    db.rels.push(makeRel('link',baseId,otherId,{label:t.label,icon:t.icon}));
+    const r=makeRel('link',baseId,otherId,{label:t.label,icon:t.icon}); if(adoptive) r.adoptive=true;
+    db.rels.push(r);
   }
 }
+/* "Adotivo" / "Adotiva" conforme o gênero */
+const adoLabel=p=>p&&p.gender==='Feminino'?'Adotiva':p&&p.gender==='Masculino'?'Adotivo':'Adotivo(a)';
+/* dois irmãos são adotivos entre si quando algum dos laços com os pais em comum é de adoção */
+const sibAdoptive=(a,b)=>{ const pa=new Set(parentsOf(a)); return parentsOf(b).filter(x=>pa.has(x)).some(pr=>rls().some(r=>r.type==='parent'&&r.a===pr&&(r.b===a||r.b===b)&&r.adoptive)); };
 function enhancePicker(box){
   const sel=box.querySelector('select[name="other"]'); if(!sel) return;
   const lab=sel.closest('label');
@@ -4027,8 +4136,12 @@ function linkModal(type,baseId){
   if(type==='sibling'){
     const linked=new Set(rls().filter(r=>r.type==='link'&&(r.a===baseId||r.b===baseId)).map(r=>r.a===baseId?r.b:r.a));
     const sibs=new Set(siblingsOf(baseId));
-    cands=ppl().filter(p=>p.id!==baseId&&!linked.has(p.id)&&!sibs.has(p.id));
-  } else cands=ppl().filter(p=>p.id!==baseId&&!relError(type,baseId,p.id));
+    /* pais, avós, filhos, netos e cônjuges não podem virar irmãos */
+    const anc=ancestorsOf(baseId), desc=new Set(), st2=[baseId];
+    while(st2.length){ const x=st2.pop(); childrenOf(x).forEach(c=>{ if(!desc.has(c)){ desc.add(c); st2.push(c); } }); }
+    const sps=new Set(spousesOf(baseId));
+    cands=ppl().filter(p=>p.id!==baseId&&!linked.has(p.id)&&!sibs.has(p.id)&&!anc.has(p.id)&&!desc.has(p.id)&&!sps.has(p.id));
+  } else { const sps=new Set(spousesOf(baseId)); cands=ppl().filter(p=>p.id!==baseId&&!sps.has(p.id)&&!relError(type,baseId,p.id)); }
   const T={parent:{title:'Adicionar pai ou mãe',cta:'Adicionar como pai/mãe'},child:{title:'Adicionar filho(a)',cta:'Adicionar como filho(a)'},sibling:{title:'Adicionar irmão(ã)',cta:'Adicionar como irmão(ã)'}}[type];
   const st={tab:'ex',q:'',pick:null,first:'',last:base.last||'',stage:type==='child'?'Criança':type==='parent'?'Adulto':base.stage,kind:'bio',other:''};
   const kids=type==='child'?childrenOf(baseId).map(byId).filter(Boolean):[];
@@ -4055,18 +4168,23 @@ function linkModal(type,baseId){
       el.innerHTML=groups.filter(g=>g[1].length).map(g=>`<p class="mm-lbl">${g[0]}</p><div class="mm-list">${g[1].map(p=>mmSimRow(p,st.pick===p.id,mmMeta(p))).join('')}</div>`).join('');
     };
     const chips=(arr,key)=>`<div class="mm-chips">${arr.map(([id,l])=>`<button type="button" data-${key}="${id}" class="${st[key==='stage'?'stage':'kind']===id?'on':''}">${l}</button>`).join('')}</div>`;
+    /* filho e irmão: de sangue ou adotivo (o ícone na árvore não muda; aparece escrito na ficha) */
+    const hasKind=type==='child'||type==='sibling';
+    let kindField='';
     const paintBody=()=>{
+      kindField=`<div class="mm-field"><span class="mm-fl">${type==='child'?'Este filho(a) é':'Este irmão(ã) é'}</span>${chips([['bio','De sangue'],['ado','Adotivo(a)']],'kind')}</div>`;
       box.querySelectorAll('.mm-seg [data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab===st.tab));
       const body=$b('#mmBody');
       if(st.tab==='ex'){
         body.innerHTML=`<div class="mm-search">${MM_SEARCH}<input id="mmQ" type="text" placeholder="Buscar Sim pelo nome ou família" aria-label="Buscar Sim" value="${esc(st.q)}"></div><div id="mmList" style="display:flex;flex-direction:column;gap:12px"></div>`
+          +(hasKind?kindField:'')
           +(type==='child'&&kids.length?mmNote(`O novo filho(a) também vira irmão(ã) de ${nameList} automaticamente.`):'');
         paintList();
       } else {
         body.innerHTML=`<div class="mm-grid2"><div class="mm-field"><label for="mmFirst">Nome</label><input id="mmFirst" class="mm-inp" type="text" placeholder="Ex.: Lia" value="${esc(st.first)}"></div><div class="mm-field"><label for="mmLast">Sobrenome</label><input id="mmLast" class="mm-inp" type="text" value="${esc(st.last)}"></div></div>
           <div class="mm-field"><span class="mm-fl">Fase da vida</span>${chips(STAGES.map(s=>[s,s]),'stage')}</div>`
-          +(type==='child'?`<div class="mm-field"><span class="mm-fl">Tipo de vínculo</span>${chips([['bio','Biológico'],['ado','Adotivo']],'kind')}</div>
-          <div class="mm-field"><label for="mmOther">Outro pai ou mãe <span style="color:var(--ink-muted);font-weight:400">(opcional)</span></label><select id="mmOther" class="mm-inp">${otherOpts()}</select></div>`:'')
+          +(hasKind?kindField:'')
+          +(type==='child'?`<div class="mm-field"><label for="mmOther">Outro pai ou mãe <span style="color:var(--ink-muted);font-weight:400">(opcional)</span></label><select id="mmOther" class="mm-inp">${otherOpts()}</select></div>`:'')
           +mmNote('Foto, carreira e outros detalhes você completa depois na ficha do Sim.');
       }
     };
@@ -4088,12 +4206,14 @@ function linkModal(type,baseId){
       if(t.id==='mmCta'){
         if(off()) return;
         if(st.tab==='ex'){
-          if(type==='sibling'){ addSibling(baseId,st.pick); closeModal(); commit(); toast('Irmão(ã) vinculado(a).'); return; }
+          const ado=hasKind&&st.kind==='ado';
+          if(type==='sibling'){ addSibling(baseId,st.pick,ado); closeModal(); commit(); toast(ado?'Irmão(ã) adotivo(a) vinculado(a).':'Irmão(ã) vinculado(a).'); return; }
           const err=relError(type,baseId,st.pick); if(err){ toast(err); return; }
-          db.rels.push(makeRel(type,baseId,st.pick)); closeModal(); commit(); toast('Vínculo criado.'); return;
+          const r=makeRel(type,baseId,st.pick); if(ado) r.adoptive=true;
+          db.rels.push(r); closeModal(); commit(); toast('Vínculo criado.'); return;
         }
         const np=quickPerson(st.first,st.last,st.stage);
-        if(type==='sibling') addSibling(baseId,np.id);
+        if(type==='sibling') addSibling(baseId,np.id,st.kind==='ado');
         else {
           const r=makeRel(type,baseId,np.id); if(type==='child'&&st.kind==='ado') r.adoptive=true; db.rels.push(r);
           if(type==='child'&&st.other){ const r2=makeRel('child',st.other,np.id); if(st.kind==='ado') r2.adoptive=true; db.rels.push(r2); }
@@ -4244,11 +4364,26 @@ TS4.extract=async function(buf){
   const tipos={}; pkg.entries.forEach(e=>{ const k='0x'+e.type.toString(16); tipos[k]=(tipos[k]||0)+1; });
   const dec=new TextDecoder('utf-8');
   const rep={blocos:cands.length,blocosIlegiveis:readErr,tipos,dbpf:pkg.info.major+'.'+pkg.info.minor,recursos:pkg.info.entries,registros:recs.length,semId:0,duplicados:0,semNome:0,idadeDesconhecida:{},sexoDesconhecido:{},semGenealogia:0,paisAusentes:0,conjugeSemRetorno:0,ciclos:0,conjugeAusente:0,erros:0};
-  const hhNames=new Map();
+  const hhNames=new Map(), hhZone=new Map();
   for(const t of top){
     if(t.f!==5||t.w!==2) continue;
-    try{ let hid='',hn=''; for(const e of TS4.pb(t.v)){ if(e.f===2&&e.w===1&&!hid) hid=e.v.toString(); else if(e.f===3&&e.w===2&&!hn) hn=dec.decode(e.v).trim(); } if(hid) hhNames.set(hid,hn); }catch(e){}
+    try{ let hid='',hn='',hz=''; for(const e of TS4.pb(t.v)){ if(e.f===2&&e.w===1&&!hid) hid=e.v.toString(); else if(e.f===3&&e.w===2&&!hn) hn=dec.decode(e.v).trim(); else if(e.f===4&&e.w!==2&&!hz) hz=e.v.toString(); } if(hid){ hhNames.set(hid,hn); if(hz&&hz!=='0') hhZone.set(hid,hz); } }catch(e){}
   }
+  /* mundo: casa (4 = terreno onde mora) → terreno (campo 7 do save: 1 = id, 10 = bairro) → bairro (campo 4: 1 = id, 3 = nome do mundo) */
+  const nbName=new Map(), zoneNb=new Map();
+  for(const t of top){
+    if(t.w!==2||(t.f!==4&&t.f!==7)) continue;
+    try{
+      let id='',a='';
+      for(const e of TS4.pb(t.v)){
+        if(e.f===1&&!id) id=e.v.toString();
+        else if(t.f===4&&e.f===3&&e.w===2&&!a) a=dec.decode(e.v).trim();
+        else if(t.f===7&&e.f===10&&e.w!==2&&!a) a=e.v.toString();
+      }
+      if(id&&a) (t.f===4?nbName:zoneNb).set(id,a);
+    }catch(e){}
+  }
+  const hhWorld=hid=>{ const z=hhZone.get(hid); const nb=z&&zoneNb.get(z); return (nb&&nbName.get(nb))||''; };
   const sims=new Map();
   for(const r of recs){
     let F={};
@@ -4285,6 +4420,9 @@ TS4.extract=async function(buf){
     try{ s.career=TS4.careerOf(F[30],sx,rep); }catch(e){ s.career=''; }
     try{ const d=TS4.deathOf(F[30]); if(d){ s.dead=true; s.cause=d.cause; rep.falecidos=(rep.falecidos||0)+1; } }catch(e){}
     try{ const t=TS4.traitsOf(F[30],sx); s.traits=t.traits; s.occult=t.occult; if(t.traits.length) rep.comTracos=(rep.comTracos||0)+1; }catch(e){ s.traits=[]; s.occult=''; }
+    try{ s.aspiration=TS4.aspirationOf(F[34],sx); if(s.aspiration) rep.comAspiracao=(rep.comAspiracao||0)+1; }catch(e){ s.aspiration=''; }
+    try{ s.skills=TS4.skillsOf(F[30]); if(s.skills.length) rep.comHabilidades=(rep.comHabilidades||0)+1; }catch(e){ s.skills=[]; }
+    s.world=hhWorld(s.hh); if(s.world) rep.comMundo=(rep.comMundo||0)+1;
     sims.set(id,s);
   }
   return {sims,rep,hhNames,topFields:[...new Set(top.map(x=>x.f))].length};
@@ -4344,7 +4482,7 @@ TS4.deathOf=function(attrs){
    Mesma lista de traços (campo 30 → 10 → 1). TRAITS = traços do tipo "personalidade" do jogo (inclui os de bebês,
    crianças pequenas e pets), com o nome em português; OCCULT = traço que marca o ocultismo → valor do campo do app. */
 TS4.TRAITS={"9322":"Alegre","9332":"{M0.Soturno}{F0.Soturna}","9337":"Pateta","9599":"{M0.Preguiçoso}{F0.Preguiçosa}","9602":"{M0.Solitário}{F0.Solitária}","9604":"Amante da Música","9617":"Perfeccionista","9620":"Esnobe","16823":"{M0.Ambicioso}{F0.Ambiciosa}","16824":"{M0.Seguro}{F0.Segura} de Si","16826":"{M0.Chegado}{F0.Chegada}","16830":"Infantil","16832":"{M0.Desajeitado}{F0.Desajeitada}","16833":"{M0.Evasivo}{F0.Evasiva}","16836":"{M0.Maligno}{F0.Maligna}","16838":"Familiar","16841":"Geek","16843":"{M0.Glutão}{F0.Glutona}","16844":"Odeia Crianças","16845":"Cabeça-quente","16848":"{M0.Errático}{F0.Errática}","16850":"{M0.Criativo}{F0.Criativa}","16857":"{M0.Maldoso}{F0.Maldosa}","16858":"{M0.Asseado}{F0.Asseada}","16860":"{M0.Relaxado}{F0.Relaxada}","27176":"{M0.Gastrônomo}{F0.Gastrônoma}","27419":"{M0.Ativo}{F0.Ativa}","27454":"{M0.Romântico}{F0.Romântica}","27913":"Materialista","27914":"Adora o Ar Livre","27915":"{M0.Bondoso}{F0.Bondosa}","27916":"Devorador{F0.a} de Livros","27917":"Genial","27918":"Amante da Arte","29571":"{M0.Extrovertido}{F0.Extrovertida}","102336":"{M0.Nauseento}{F0.Nauseenta}","124879":"Ciument{M0.o}{F0.a}","125437":"Engajad{M0.o}{F0.a}","126088":"Máquina de Dança","131783":"{M0.Cleptomaníaco}{F0.Cleptomaníaca}","132589":"Não Paquerador{F0.a}","132627":"Vegetarian{M0.o}{F0.a}","140739":"Irritável","140740":"Angelical","140741":"Incansável","140742":"{M0.Encantador}{F0.Encantadora}","140743":"{M0.Bobo}{F0.Boba}","140744":"{M0.Grudento}{F0.Grudenta}","140745":"{M0.Curioso}{F0.Curiosa}","140746":"Independente","157978":"Amante de Gatos","157979":"Amante de Cães","158201":"Animad{M0.o}{F0.a}","158202":"Preguiços{M0.o}{F0.a}","158210":"Mimad{M0.o}{F0.a}","158211":"Curios{M0.o}{F0.a}","158693":"Espírito Livre","158765":"Amigável","158766":"Arisc{M0.o}{F0.a}","158767":"Falado{M0.r}{F0.ra}","158768":"Territorial","158769":"Espert{M0.o}{F0.a}","158770":"{M0.Arredio}{F0.Arredia}","158771":"Carinhos{M0.o}{F0.a}","158772":"Felpud{M0.o}{F0.a}","159972":"Gatun{M0.o}{F0.a}","159976":"Travess{M0.o}{F0.a}","159977":"Glut{M0.ão}{F0.ona}","164046":"Brincalh{M0.ão}{F0.ona}","171597":"Aventureir{M0.o}{F0.a}","171598":"Conversado{M0.r}{F0.ra}","171599":"Teimos{M0.o}{F0.a}","171600":"Inteligente","171601":"Arisc{M0.o}{F0.a}","171602":"Brincalh{M0.ão}{F0.ona}","171603":"Encrenqueir{M0.o}{F0.a}","171604":"Leal","171605":"Independente","171606":"Náufrag{M0.o}{F0.a} do Sofá","171607":"Caçador{F0.a}","171608":"Pelud{M0.o}{F0.a}","171609":"Glut{M0.ão}{F0.ona}","171610":"Amigável","171611":"Investigador{F0.a}","171612":"Agressiv{M0.o}{F0.a}","171613":"Ativ{M0.o}{F0.a}","199561":"Egocêntric{M0.o}{F0.a}","203542":"Paranoic{M0.o}{F0.a}","204492":"Filh{M0.o}{F0.a} da Ilha","204493":"Filh{M0.o}{F0.a} do Oceano","230745":"Criador{F0.a}","231699":"Amig{M0.o}{F0.a} da Natureza","232692":"{M0.Reciclador}{F0.Recicladora}","234414":"Freegan{M0.o}{F0.a}","251970":"Respeitos{M0.o}{F0.a}","252085":"Aventureir{M0.o}{F0.a}","257365":"Fã de Animais","257367":"Intolerante à Lactose","272336":"Exigente","272629":"Socialmente Desconfortável","273755":"{M0.Calmo}{F0.Calma}","273756":"Cautelos{M0.o}{F0.a}","273757":"Intens{M0.o}{F0.a}","273758":"Sensível","273759":"Vibrante","273760":"Agitad{M0.o}{F0.a}","284112":"Grande {M0.Festeiro}{F0.Festeira}","284113":"Além das Expectativas","311267":"Leal","320965":"Amante de Cavalos","320988":"Rancheir{M0.o}{F0.a}","322830":"Valente","322834":"Medros{M0.o}{F0.a}","322836":"Amigável","322878":"Elétric{M0.o}{F0.a}","322880":"Tranquil{M0.o}{F0.a}","322882":"Inteligente","323821":"Rebelde","323822":"Espírito Livre","323823":"Independente","323824":"Agressiv{M0.o}{F0.a}","327817":"Grudent{M0.o}{F0.a}","341150":"Xereta","341151":"Sagaz","341152":"Benevolente","341153":"Sem Noção","341881":"Provincian{M0.o}{F0.a}","361564":"Romanticamente Reservad{M0.o}{F0.a}","362090":"Sentimental","368744":"A Prática Leva à Perfeição","379635":"Macabr{M0.o}{F0.a}","383203":"Cétic{M0.o}{F0.a}","384182":"Perseguid{M0.o}{F0.a} pela Morte","396064":"Desonest{M0.o}{F0.a}","424535":"Idealista","427231":"Ranheta","433147":"Inconveniente","433541":"{M0.Místico}{F0.Mística}","443222":"Competitiv{M0.o}{F0.a}","453551":"Amante de Plantas","460574":"Imaginação Ativa","501609":"Livro Aberto"};
-TS4.OCCULT={"149527":"Vampiro","289780":"Lobisomem","213050":"Feiticeiro","213061":"Feiticeiro","199043":"Sereia","381402":"Fantasma","102785":"Alienígena","218444":"Robô","433287":"Fada","162668":"Sim Planta"};
+TS4.OCCULT={"149527":"Vampiro","289780":"Lobisomem","213050":"Feiticeiro","213061":"Feiticeiro","199043":"Sereia","381402":"Fantasma","102785":"Alienígena","103230":"Alienígena","211545":"Sereia","218444":"Robô","433287":"Fada","162668":"Sim Planta"};
 /* códigos de todos os traços do Sim */
 TS4.traitIds=function(attrs){
   const ids=[]; if(!attrs||attrs.w!==2) return ids;
@@ -4354,11 +4492,52 @@ TS4.traitIds=function(attrs){
   }
   return ids;
 };
+/* traços bônus que a aspiração dá (tipo 6 no jogo, ex.: "Sociável"); entram depois dos de personalidade */
+TS4.BONUS_TRAITS={"26197":"Essência do Sabor","26200":"Atraente","27080":"Metabolismo Acelerado","27082":"Tino Comercial","27083":"{M0.Doméstico}{F0.Doméstica}","27084":"Sims Vis","27085":"Ponderador{F0.a}","27086":"Aprendiz {M0.Rápido}{F0.Rápida}","27087":"Sociável","35719":"Colecionador{F0.a}","144199":"Em Casa","171824":"Afeto Animal","200838":"Ambicios{M0.o}{F0.a} na Carreira","234887":"Mestr{M0.e}{F0.a} Ecologista","234888":"Mestr{M0.e}{F0.a} da Criação","234889":"Empreendedor{F0.a}","238653":"Viajante Preparad{M0.o}{F0.a}","270900":"Carteirinha do Spa","282767":"Relacionável","290981":"Confidente Lunar"};
 TS4.traitsOf=function(attrs,sexo){
   const ids=TS4.traitIds(attrs);
-  const traits=[...new Set(ids.filter(i=>TS4.TRAITS[i]).map(i=>TS4.genderName(TS4.TRAITS[i],sexo)))];
+  const pick=T=>ids.filter(i=>T[i]).map(i=>TS4.genderName(T[i],sexo));
+  const traits=[...new Set([...pick(TS4.TRAITS),...pick(TS4.BONUS_TRAITS)])];
   const occult=ids.map(i=>TS4.OCCULT[i]).find(Boolean)||'';
   return {traits,occult};
+};
+
+/* --- aspiração e habilidades ---
+   Aspiração: campo 34 do Sim (código da trilha de aspiração). Códigos de mods não estão na tabela e ficam em branco.
+   Habilidades: campo 13 dos atributos; cada item tem 1 = habilidade, 2 = pontos (número decimal de 32 bits).
+   SKILLS = código → "nome|tipo"; SKILL_LV = pontos que cada nível pede, por tipo (0 = adulto, 1 = menor, 2 = criança, 5/6 = criancinha).
+   Tabelas geradas dos arquivos do jogo em português (pacote base + expansões, de jogo e kits). */
+TS4.ASPIRATIONS={"9282":"Chef Mestre","9283":"Mestre da Mixologia","9469":"Alma Gêmea","23824":"{M0.Romântico}{F0.Romântica} em Série","25114":"Fisiculturista","25148":"Fabulosamente {M0.Rico}{F0.Rica}","25149":"{M0.Barão}{F0.Baronesa} das Mansões","25275":"{M0.Astro}{F0.Estrela} da Comédia","25276":"{M0.Amigo}{F0.Amiga} do Mundo","25277":"Grande {M0.Festeiro}{F0.Festeira}","25380":"{M0.Inimigo Público}{F0.Inimiga Pública}","25381":"{M0.Rei}{F0.Rainha} das Travessuras","25440":"Sim da Renascença","25441":"Gênio da Informática","25442":"Cérebro Nerd","25547":"{M0.Pintor Extraordinário}{F0.Pintora Extraordinária}","25548":"Autor{F0.a} Best-seller","25549":"Gênio Musical","25690":"Pestinha {M0.Agitado}{F0.Agitada}","25691":"Prodígio Artístico","25692":"Borboletinha Social","25693":"Jovem Gênio","25785":"Linhagem de Sucesso","25786":"Família Grande e Feliz","40647":"{M0.Botânico Autônomo}{F0.Botânica Autônoma}","40648":"Ás da Pesca","40649":"Curador{F0.a}","108621":"Entusiasta do Ar Livre","122911":"Líder do Bando","132266":"Queijo Grelhado","144947":"Nativ{M0.o}{F0.a} da Cidade","154779":"Vampir{M0.o}{F0.a} do Bem","155320":"Mestr{M0.e}{F0.a} Vampir{M0.o}{F0.a}","155355":"Família de Vampiros","165023":"Super{M0.pai}{F0.mãe}","171763":"Amig{M0.o}{F0.a} dos Animais","178992":"Explorad{M0.or}{F0.ora} da Selva","179021":"Estudios{M0.o}{F0.a} de Arqueologia","192891":"Celebridade Mundialmente Famosa","192952":"Pintor{F0.a}","193521":"{M0.Ator}{F0.Atriz} Magistral","198698":"O Desafio Positivo","199862":"Criador{F0.a} de Tendências","199864":"Chef","199865":"Atleta","201593":"O Desafio Positivo","211968":"Vida na Praia","227099":"Acadêmic{M0.o}{F0.a}","250082":"Entusiasta de Esportes Radicais","250083":"Turista do Monte Komorebi","270850":"Paz Interior","270852":"Guru Zen","270853":"Especialista em Cuidados Pessoais","274010":"Confidente da Vizinhança","275416":"Amor do Mal","282914":"Ícone Admirável","283111":"{M0.Rei}{F0.Rainha} do Drama","283112":"{M0.Focado}{F0.Focada} nos Objetivos","283113":"Vida Acelerada","308414":"Estrela da Festa do Pijama","308415":"Corpo e Mente","308416":"Capitã{M0.o} da Brincadeira","308417":"Gêni{M0.o}{F0.a} Criativ{M0.o}{F0.a}","335219":"Magnata do Mercado","339002":"Ás dos Eletrodomésticos","341030":"Habitante Perspicaz","341031":"Proprietári{M0.o}{F0.a} Cinco Estrelas","341032":"Fonte do Conhecimento de Tomarang","341033":"Caçador{F0.a} de Segredos","396862":"Mão-Leve","406907":"Mestre da Mentoria","406909":"Empreendedorismo Estimado","492782":"Mestre dos Rancores","495532":"Titereir{M0.o}{F0.a} Social"};
+TS4.SKILLS={"16659":"Ginástica|0","16695":"Mixologia|0","16698":"Comédia|0","16699":"Carisma|0","16700":"Jardinagem|0","16701":"Gourmet|0","16702":"Violão/Guitarra|0","16703":"Programação|0","16704":"Mecânica|0","16705":"Culinária|0","16706":"Lógica|0","16707":"Travessura|0","16708":"Pintura|0","16709":"Piano|0","16710":"Ciência Aeroespacial|0","16712":"Videogame|0","16713":"Violino|0","16714":"Escrita|0","16718":"Criatividade|2","16719":"Mental|2","16720":"Motora|2","16721":"Social|2","39397":"Pesca|0","101920":"Herbalismo|0","104198":"Confeitaria|0","111902":"Vendas|1","111903":"Ética Profissional|1","111904":"Habilidade de Manutenção|1","117858":"Bem-estar|0","121612":"Mixagem de DJ|0","128145":"Dança|1","136140":"Movimento|5","137811":"Canto|0","140170":"Comunicação|5","140504":"Pensamento|5","140706":"Imaginação|5","144913":"Troninho|6","149665":"Órgão de Tubos|0","158659":"Boliche|1","160504":"Criação e Educação|0","161190":"Veterinária|0","161220":"Treinamento de Animais|1","174237":"Arqueologia|0","174687":"Cultura de Selvadorada|1","192655":"Produção de Mídia|1","194727":"Interpretação|0","212561":"Pingue-Pongue|1","213548":"Pingue-Pongue com Suco|1","217413":"Robótica|0","221014":"Pesquisa e Debate|0","224672":"Aprimoramento de Robô|0","231908":"Fabricação|0","234806":"Produção de Suco|1","245613":"Esqui|0","245639":"Escalada|0","246054":"Snowboarding|0","255249":"Médium|1","259758":"Ponto-Cruz|1","274197":"Empreendedorismo|1","350972":"Gemologia|0","371129":"Cerâmica|0","371481":"Tatuagem|0","450214":"Artesanato em Papel|0","452067":"Arquearia|1","454328":"Mergulho|1","458742":"Manejo de Espada|0"};
+TS4.SKILL_LV={"0":[100,1440,2160,3600,5280,7200,10140,13440,17100,21120],"1":[100,1440,2160,3600,5280],"2":[100,1000,1680,2350,2619,3150,3410,3690,3970,4230],"5":[119,180,280,360,500],"6":[119,280,360]};
+TS4.aspirationOf=function(F34,sexo){
+  if(!F34||F34.w!==0) return '';
+  const n=TS4.ASPIRATIONS[String(F34.v)];
+  return n?TS4.genderName(n,sexo):'';
+};
+TS4.f32=function(u){ const dv=new DataView(new ArrayBuffer(4)); dv.setUint32(0,Number(u)>>>0); return dv.getFloat32(0); };
+/* nível = quantos degraus da tabela os pontos já alcançaram (mínimo 1 para quem já tem a habilidade) */
+TS4.skillLevel=function(pts,tipo){
+  const lv=TS4.SKILL_LV[tipo]; if(!lv) return 0;
+  let acc=0,n=0; for(const step of lv){ acc+=step; if(pts>=acc) n++; else break; }
+  return Math.max(1,n);
+};
+/* lista "Carisma 3/10", do nível mais alto para o mais baixo */
+TS4.skillsOf=function(attrs){
+  if(!attrs||attrs.w!==2) return [];
+  const out=[];
+  for(const a of TS4.pb(attrs.v)){
+    if(a.f!==13||a.w!==2) continue;
+    for(const it of TS4.pb(a.v)){
+      if(it.f!==1||it.w!==2) continue;
+      let id='',pts=0; for(const x of TS4.pb(it.v)){ if(x.f===1) id=String(x.v); else if(x.f===2&&(x.w===5||x.w===0)) pts=TS4.f32(x.v); }
+      const def=TS4.SKILLS[id]; if(!def||!(pts>0)) continue;
+      const [nome,tipo]=def.split('|');
+      out.push({nome,lv:TS4.skillLevel(pts,tipo),max:TS4.SKILL_LV[tipo].length});
+    }
+  }
+  out.sort((a,b)=>b.lv-a.lv||a.nome.localeCompare(b.nome,'pt-BR'));
+  return [...new Map(out.map(s=>[s.nome,s.nome+' '+s.lv+'/'+s.max])).values()];
 };
 
 /* --- reconstrução: placeholders, vínculos, casas --- */
@@ -4419,19 +4598,19 @@ TS4.relatives=function(m,id){
   return out;
 };
 /* agrupa as casas escolhidas em famílias do LhamaTree */
-TS4.plan=function(m,keys,includeRel){
+/* mergeAll = true: todas as casas marcadas viram uma família só (uma árvore única) */
+TS4.plan=function(m,keys,includeRel,mergeAll){
   const sel=m.houses.filter(h=>keys.has(h.key));
   const sets=sel.map(h=>{ const s=new Set(h.ids); if(includeRel) h.ids.forEach(i=>TS4.relatives(m,i).forEach(x=>s.add(x))); return s; });
-  const uf=sel.map((_,i)=>i); const find=x=>{ while(uf[x]!==x){ uf[x]=uf[uf[x]]; x=uf[x]; } return x; };
+  const uf=sel.map((_,i)=>mergeAll?0:i); const find=x=>{ while(uf[x]!==x){ uf[x]=uf[uf[x]]; x=uf[x]; } return x; };
   const seen=new Map();
   sets.forEach((s,i)=>s.forEach(id=>{ if(seen.has(id)){ const a=find(i),b=find(seen.get(id)); if(a!==b) uf[a]=b; } else seen.set(id,i); }));
   const g=new Map();
   sel.forEach((h,i)=>{ const r=find(i); if(!g.has(r)) g.set(r,{houses:[],ids:new Set()}); const o=g.get(r); o.houses.push(h); sets[i].forEach(x=>o.ids.add(x)); });
   return [...g.values()].map(o=>{
     o.houses.sort((a,b)=>b.real-a.real);
-    const extra=o.houses.length-1;
     const ids=[...o.ids];
-    return {name:'Família '+o.houses[0].label+(extra>0?' (+'+extra+' casa'+(extra>1?'s':'')+')':''),ids,real:ids.filter(i=>!m.nodes.get(i).placeholder).length};
+    return {name:'Família '+o.houses[0].name,ids,real:ids.filter(i=>!m.nodes.get(i).placeholder).length};
   }).sort((a,b)=>b.real-a.real);
 };
 
@@ -4453,34 +4632,71 @@ TS4.report=function(rep,model){
     'Duplicados ignorados: '+rep.duplicados+' · sem ID: '+rep.semId+' · sem nome: '+rep.semNome+' · registros ilegíveis: '+rep.erros,
     'Fases de vida não reconhecidas: '+JSON.stringify(rep.idadeDesconhecida),
     'Sexo não reconhecido: '+JSON.stringify(rep.sexoDesconhecido),
-    'Não identificado no save: data de nascimento, vivo/falecido e foto (Sims entram como "Vivo" por padrão).'
+    'Falecidos: '+(rep.falecidos||0)+' · com traços: '+(rep.comTracos||0)+' · com aspiração: '+(rep.comAspiracao||0)+' · com habilidades: '+(rep.comHabilidades||0)+' · com mundo: '+(rep.comMundo||0),
+    'Não identificado no save: data de nascimento e foto. Aspirações e carreiras de mods ficam em branco.'
   ].join('\n');
 };
 
 /* --- gravação no app --- */
-TS4.commit=function(model,groups){
+/* Sim novo a partir do save */
+TS4.newPerson=function(n,sid,famId){
+  const p={id:uid(),familyId:famId,first:n.first,last:n.last};
+  for(const k in PERSON_DEFAULTS) p[k]=Array.isArray(PERSON_DEFAULTS[k])?[]:PERSON_DEFAULTS[k];
+  p.gender=TS4.GENDER[n.sexo]||'Não definido';
+  if(n.career) p.career=n.career;
+  if(n.aspiration) p.aspiration=n.aspiration;
+  if(n.world) p.world=n.world;
+  if(n.skills&&n.skills.length) p.skills=n.skills.slice();
+  if(n.dead){ p.status='Falecido'; if(n.cause) p.causeOfDeath=n.cause; }
+  if(n.traits&&n.traits.length) p.traits=n.traits.slice();
+  if(n.occult) p.occult=n.occult;
+  if(!n.placeholder&&TS4.AGE[n.idade]) p.stage=TS4.AGE[n.idade];
+  p.ts4Id=sid;
+  if(n.placeholder){ p.ts4Placeholder=true; p.bio='Sim que não está mais no save; só o vínculo familiar foi preservado.'; }
+  return p;
+};
+/* Sim que já estava no app: traz o que mudou no jogo (faleceu, cresceu, mudou de carreira, subiu de nível…).
+   Só troca um campo quando o save tem valor para ele, então o que o jogo não sabe (mods, datas, foto, biografia, nome) fica como está.
+   Traços: acrescenta os que faltam, sem tirar nenhum. */
+TS4.updatePerson=function(p,n){
+  if(!p||!n||n.placeholder) return false;
+  let ch=false; const set=(k,v)=>{ if(JSON.stringify(p[k])!==JSON.stringify(v)){ p[k]=v; ch=true; } };
+  const empty=v=>v==null||v===''||(Array.isArray(v)&&!v.length);
+  if(n.career) set('career',n.career);
+  if(n.aspiration) set('aspiration',n.aspiration);
+  if(n.world) set('world',n.world);
+  if(n.skills&&n.skills.length) set('skills',n.skills.slice());
+  if(TS4.AGE[n.idade]) set('stage',TS4.AGE[n.idade]);
+  if(n.traits&&n.traits.length){ const cur=Array.isArray(p.traits)?p.traits:[]; const add=n.traits.filter(t=>!cur.includes(t)); if(add.length) set('traits',[...cur,...add]); }
+  if(n.occult) set('occult',n.occult);
+  if(n.dead){ set('status','Falecido'); if(n.cause&&(empty(p.causeOfDeath)||p.causeOfDeath==='Não informada')) set('causeOfDeath',n.cause); }
+  return ch;
+};
+TS4.commit=function(model,groups,opts={}){
+  const moveExisting=opts.moveExisting!==false;
   const existing=new Map(db.people.filter(p=>p.ts4Id).map(p=>[p.ts4Id,p.id]));
   const casado=(REL_TYPES.find(r=>r.label==='Casado(a)')||{});
-  let nf=0,np=0,skipped=0,nr=0,firstFam=null;
+  let nf=0,np=0,skipped=0,nr=0,moved=0,updated=0,firstFam=null; const touched=new Set();
+  const fill=TS4.updatePerson;
   groups.forEach(f=>{
     const fam={id:uid(),name:f.name,icon:'aliancas',desc:'Importada do The Sims 4',cover:null};
-    const idMap=new Map(); let added=0;
+    const idMap=new Map(); let added=0, movedHere=0;
     f.ids.forEach(sid=>{
       const n=model.nodes.get(sid);
-      if(existing.has(sid)){ idMap.set(sid,null); skipped++; return; }
-      const p={id:uid(),familyId:fam.id,first:n.first,last:n.last};
-      for(const k in PERSON_DEFAULTS) p[k]=Array.isArray(PERSON_DEFAULTS[k])?[]:PERSON_DEFAULTS[k];
-      p.gender=TS4.GENDER[n.sexo]||'Não definido';
-      if(n.career) p.career=n.career;
-      if(n.dead){ p.status='Falecido'; if(n.cause) p.causeOfDeath=n.cause; }
-      if(n.traits&&n.traits.length) p.traits=n.traits.slice();
-      if(n.occult) p.occult=n.occult;
-      if(!n.placeholder&&TS4.AGE[n.idade]) p.stage=TS4.AGE[n.idade];
-      p.ts4Id=sid;
-      if(n.placeholder){ p.ts4Placeholder=true; p.bio='Sim que não está mais no save; só o vínculo familiar foi preservado.'; }
+      if(existing.has(sid)){
+        const cur=byId(existing.get(sid));
+        if(fill(cur,n)) updated++;
+        const old=moveExisting&&cur;
+        if(!old){ idMap.set(sid,null); skipped++; return; }
+        /* já estava no app: muda para a nova família (mantém o que foi editado) e larga os vínculos da família antiga */
+        touched.add(old.familyId); old.familyId=fam.id;
+        db.rels=db.rels.filter(r=>!(r.a===old.id||r.b===old.id));
+        idMap.set(sid,old.id); moved++; movedHere++; return;
+      }
+      const p=TS4.newPerson(n,sid,fam.id);
       db.people.push(p); idMap.set(sid,p.id); added++; np++;
     });
-    if(!added) return;
+    if(!added&&!movedHere) return;
     db.families.push(fam); nf++; if(!firstFam) firstFam=fam.id;
     const have=new Set();
     model.edges.forEach(e=>{
@@ -4492,12 +4708,139 @@ TS4.commit=function(model,groups){
       nr++;
     });
   });
+  /* famílias importadas antes que ficaram vazias depois da mudança são removidas */
+  let removed=0;
+  touched.forEach(fid=>{ const f=db.families.find(x=>x.id===fid); if(f&&f.desc==='Importada do The Sims 4'&&!db.people.some(p=>p.familyId===fid)){ db.families=db.families.filter(x=>x.id!==fid); db.rels=db.rels.filter(r=>r.familyId!==fid); removed++; } });
   if(firstFam){ db.activeFamily=firstFam; ui.selected=null; ui.fitNext=true; }
+  else if(!db.families.some(f=>f.id===db.activeFamily)) db.activeFamily=db.families[0]?.id||null;
   commit();
-  return {nf,np,nr,skipped};
+  return {nf,np,nr,skipped,moved,removed,updated};
+};
+
+/* --- atualizar uma família que já existe a partir de um save novo ---
+   Candidatos: quem mora nas mesmas casas dos Sims da família e os pais, filhos e cônjuges deles que ainda não estão nela. */
+TS4.familyCandidates=function(model,famId){
+  const inFam=db.people.filter(p=>p.familyId===famId);
+  const famTs=new Set(inFam.filter(p=>p.ts4Id).map(p=>p.ts4Id));
+  const members=inFam.filter(p=>p.ts4Id&&model.nodes.has(p.ts4Id)&&!model.nodes.get(p.ts4Id).placeholder);
+  const byHH=new Map(); model.nodes.forEach((n,id)=>{ if(n.placeholder||!n.hh) return; if(!byHH.has(n.hh)) byHH.set(n.hh,[]); byHH.get(n.hh).push(id); });
+  const nm=id=>{ const n=model.nodes.get(id); return (n.first+' '+n.last).trim(); };
+  const cand=new Map();
+  const add=(sid,why,kind)=>{ if(famTs.has(sid)||cand.has(sid)) return; const n=model.nodes.get(sid); if(!n||n.placeholder) return; cand.set(sid,{why,kind}); };
+  const fem=x=>(model.nodes.get(x)||{}).sexo===8192;
+  /* primeiro quem é novo na família (filhos, cônjuges, quem mora junto); só depois os pais, que já são outra geração para trás */
+  members.forEach(p=>{
+    const n=model.nodes.get(p.ts4Id), who=p.first||nm(p.ts4Id);
+    (model.childrenOf.get(p.ts4Id)||[]).forEach(x=>add(x,(fem(x)?'Filha de ':'Filho de ')+who,'novo'));
+    (model.spousesOf.get(p.ts4Id)||[]).forEach(x=>add(x,(fem(x)?'Esposa de ':'Marido de ')+who,'novo'));
+    if(n.hh) (byHH.get(n.hh)||[]).forEach(x=>add(x,'Mora com '+who,'novo'));
+  });
+  members.forEach(p=>{ const who=p.first||nm(p.ts4Id); (model.parentsOf.get(p.ts4Id)||[]).forEach(x=>add(x,(fem(x)?'Mãe de ':'Pai de ')+who,'pais')); });
+  const inApp=new Map(db.people.filter(p=>p.ts4Id).map(p=>[p.ts4Id,p]));
+  const list=[...cand].map(([sid,{why,kind}])=>{ const other=inApp.get(sid); const of=other&&db.families.find(f=>f.id===other.familyId); return {sid,why,kind,name:nm(sid),node:model.nodes.get(sid),other:other||null,otherFam:of?of.name:''}; });
+  const rank=c=>c.other?2:c.kind==='pais'?1:0;
+  list.sort((a,b)=>rank(a)-rank(b)||a.name.localeCompare(b.name,'pt-BR'));
+  return {members,list};
+};
+TS4.addToFamily=function(model,famId,sids){
+  const casado=(REL_TYPES.find(r=>r.label==='Casado(a)')||{});
+  const inApp=new Map(db.people.filter(p=>p.ts4Id).map(p=>[p.ts4Id,p]));
+  let np=0,moved=0,updated=0,nr=0; const touched=new Set();
+  /* quem já está na família: atualiza com o que mudou no jogo */
+  db.people.filter(p=>p.familyId===famId&&p.ts4Id).forEach(p=>{ if(TS4.updatePerson(p,model.nodes.get(p.ts4Id))) updated++; });
+  sids.forEach(sid=>{
+    const n=model.nodes.get(sid); if(!n) return;
+    const old=inApp.get(sid);
+    if(old){ if(old.familyId===famId) return; touched.add(old.familyId); old.familyId=famId; db.rels=db.rels.filter(r=>r.a!==old.id&&r.b!==old.id); TS4.updatePerson(old,n); moved++; return; }
+    db.people.push(TS4.newPerson(n,sid,famId)); np++;
+  });
+  /* vínculos do jogo entre quem está na família, sem repetir os que já existem */
+  const idMap=new Map(db.people.filter(p=>p.familyId===famId&&p.ts4Id).map(p=>[p.ts4Id,p.id]));
+  model.edges.forEach(e=>{
+    const a=idMap.get(e.a), b=idMap.get(e.b); if(!a||!b) return;
+    if(e.kind==='parent'){
+      if(db.rels.some(r=>r.type==='parent'&&r.a===a&&r.b===b)) return;
+      db.rels.push({id:uid(),familyId:famId,type:'parent',a,b});
+    }else{
+      if(db.rels.some(r=>r.type!=='parent'&&((r.a===a&&r.b===b)||(r.a===b&&r.b===a)))) return;
+      db.rels.push({id:uid(),familyId:famId,type:'spouse',a,b,label:casado.label||'Casado(a)',icon:casado.icon||''});
+    }
+    nr++;
+  });
+  let removed=0;
+  touched.forEach(fid=>{ const f=db.families.find(x=>x.id===fid); if(f&&f.desc==='Importada do The Sims 4'&&!db.people.some(p=>p.familyId===fid)){ db.families=db.families.filter(x=>x.id!==fid); db.rels=db.rels.filter(r=>r.familyId!==fid); removed++; } });
+  db.activeFamily=famId; ui.fitNext=true;
+  commit();
+  return {np,moved,updated,nr,removed};
 };
 
 /* --- interface --- */
+function familyUpdateModal(){
+  const f=fam(); if(!f) return;
+  const IC='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.3-4.9L4 8"/><path d="M4 3v5h5"/><path d="M4 13a8 8 0 0 0 14.3 4.9L20 16"/><path d="M20 21v-5h-5"/></svg>';
+  const pl=(n,a,b)=>`${n} ${n===1?a:b}`;
+  const famTs=db.people.filter(p=>p.familyId===f.id&&p.ts4Id).length;
+  openModal(mmShell({icon:IC,title:'Atualizar do save',sub:`${esc(f.name)} · Etapa 1 de 2 · escolha o save mais recente`,
+    body:`${famTs?'':`<p class="imp-note"><b>Esta família não veio de um save.</b> A atualização encontra os Sims pelo código do jogo, então só funciona com Sims importados do The Sims 4.</p>`}
+      <p class="imp-note">Envie o <b>.save</b> de novo e o app procura, nesta família, <b>quem é novo</b> (bebês, cônjuges, quem foi morar junto) e <b>o que mudou</b> (falecimentos, fase de vida, carreira, traços, habilidades). Os Sims que já estão na árvore continuam, com o nome, as datas, a foto e a biografia que você editou.</p>
+      <label class="imp-drop" id="fuDrop"><span class="ig-dic">${IC}</span><b id="fuDropT">Arraste o .save aqui</b><small>ou clique para escolher · até 300 MB</small><input type="file" id="fuFile" accept=".save" hidden></label>
+      <p class="imp-err hidden" id="fuErr"></p>`,
+    foot:`<span class="mm-hint">O arquivo é lido só no seu navegador.</span><button type="button" class="mm-btn out" data-close>Cancelar</button>`}),box=>{
+    const err=m=>{ const e=box.querySelector('#fuErr'); e.textContent=m; e.classList.remove('hidden'); };
+    const run=async file=>{
+      if(!file) return;
+      box.querySelector('#fuErr').classList.add('hidden');
+      if(!/\.save$/i.test(file.name)) return err('Escolha um arquivo que termina em .save, como Slot_00000001.save.');
+      if(file.size>TS4.MAX_FILE) return err('Arquivo grande demais (limite de 300 MB).');
+      box.querySelector('#fuDropT').textContent='Lendo o save…';
+      try{
+        const r=await TS4.extract(await file.arrayBuffer());
+        const model=TS4.build(r.sims,r.rep,r.hhNames);
+        step2(box,model);
+      }catch(e){ box.querySelector('#fuDropT').textContent='Arraste o .save aqui'; err(e instanceof TS4Error?e.message:'Não consegui ler este arquivo. Ele pode estar corrompido ou ser de uma versão não suportada.'); }
+    };
+    const dz=box.querySelector('#fuDrop');
+    box.querySelector('#fuFile').onchange=e=>{ const x=e.target.files[0]; e.target.value=''; run(x); };
+    ['dragover','dragenter'].forEach(t=>dz.addEventListener(t,e=>{e.preventDefault();dz.classList.add('on');}));
+    ['dragleave','drop'].forEach(t=>dz.addEventListener(t,e=>{e.preventDefault();dz.classList.remove('on');}));
+    dz.addEventListener('drop',e=>run(e.dataTransfer.files[0]));
+  });
+  function step2(box,model){
+    const {members,list}=TS4.familyCandidates(model,f.id);
+    if(!members.length){
+      box.innerHTML=mmShell({icon:IC,title:'Nenhum Sim encontrado',sub:esc(f.name),
+        body:`<p class="imp-note">Nenhum Sim desta família está neste save. Confira se escolheu o save certo, ou importe a família pelo botão <b>Importar save</b>.</p>`,
+        foot:`<span class="mm-hint"></span><button type="button" class="mm-btn lime" data-close>Entendi</button>`}); modalMark(); return;
+    }
+    const sel=new Set(list.filter(c=>!c.other&&c.kind!=='pais').map(c=>c.sid));
+    const row=c=>`<label class="imp-fam fu-row${sel.has(c.sid)?' on':''}"><span class="imp-frow"><input type="checkbox" class="imp-chk" data-sid="${esc(c.sid)}" ${sel.has(c.sid)?'checked':''}>
+      <span class="imp-fn">${esc(c.name)}</span><span class="imp-fm">${esc([TS4.AGE[c.node.idade],c.node.dead?'Falecido(a)':''].filter(Boolean).join(' · '))}</span></span>
+      <span class="imp-mem">${esc(c.why)}${c.other?` · <b>já está na ${esc(c.otherFam||'outra família')}</b>: marcando, muda para cá`:''}</span></label>`;
+    const paint=()=>{
+      box.innerHTML=mmShell({cls:'wide',icon:IC,title:'O que mudou no jogo',sub:`${esc(f.name)} · Etapa 2 de 2`,
+        body:`<div class="imp-stats"><div><b>${members.length}</b><span>Sims desta família no save</span></div><div><b>${list.filter(c=>!c.other&&c.kind!=='pais').length}</b><span>Sims novos</span></div><div><b>${list.filter(c=>!c.other&&c.kind==='pais').length}</b><span>pais de quem já está</span></div><div><b>${list.filter(c=>c.other).length}</b><span>em outras famílias</span></div></div>
+          <p class="imp-note">${members.length===1?'O <b>Sim</b> que já está na árvore é atualizado':`Os <b>${members.length} Sims</b> que já estão na árvore são atualizados`} com o que mudou no jogo. Marque abaixo quem você quer <b>acrescentar</b>. Filhos, cônjuges e quem mora junto vêm marcados; <b>pais</b> de quem já está na árvore vêm desmarcados, para a família não crescer para trás sem você querer.</p>
+          ${list.length?`<div class="imp-tools"><button type="button" class="mm-btn out sm" id="fuAll">Marcar todos</button><button type="button" class="mm-btn out sm" id="fuNone">Limpar</button></div><div class="imp-list">${list.map(row).join('')}</div>`:'<p class="imp-note"><b>Nenhum Sim novo.</b> Ninguém novo mora com esta família nem é pai, mãe, filho ou cônjuge de alguém dela.</p>'}`,
+        foot:`<span class="mm-hint" id="fuSel"></span><button type="button" class="mm-btn out" data-close>Cancelar</button><button type="button" class="mm-btn lime" id="fuGo">${sel.size?`Atualizar e acrescentar ${sel.size}`:'Atualizar família'}</button>`});
+      box.querySelector('#fuSel').textContent=sel.size?`${pl(sel.size,'Sim marcado','Sims marcados')}`:'Só atualizar quem já está';
+      modalMark();
+    };
+    box.addEventListener('change',e=>{ const c=e.target.closest('[data-sid]'); if(!c) return; c.checked?sel.add(c.dataset.sid):sel.delete(c.dataset.sid); paint(); });
+    box.addEventListener('click',e=>{
+      if(e.target.closest('#fuAll')){ list.forEach(c=>sel.add(c.sid)); paint(); return; }
+      if(e.target.closest('#fuNone')){ sel.clear(); paint(); return; }
+      if(!e.target.closest('#fuGo')) return;
+      const res=TS4.addToFamily(model,f.id,[...sel]);
+      box.innerHTML=mmShell({cls:'sm',icon:'<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>',
+        title:'Família atualizada',sub:esc(f.name),
+        body:`<p class="imp-note">${res.np?`<b>${pl(res.np,'Sim novo','Sims novos')}</b> na árvore. `:''}${res.moved?`${pl(res.moved,'Sim veio','Sims vieram')} de outra família. `:''}${res.updated?`${pl(res.updated,'Sim foi atualizado','Sims foram atualizados')} com o que mudou no jogo. `:''}${res.nr?`${pl(res.nr,'vínculo novo','vínculos novos')}. `:''}${!res.np&&!res.moved&&!res.updated&&!res.nr?'Nada mudou desde a última vez: a árvore já está igual ao jogo.':''}${res.removed?` ${pl(res.removed,'família importada ficou vazia e foi removida','famílias importadas ficaram vazias e foram removidas')}.`:''}</p>`,
+        foot:`<span class="mm-hint"></span><button type="button" class="mm-btn lime" data-close>Ver árvore</button>`});
+      const hic=box.querySelector('.mm-hic'); if(hic) hic.classList.add('ok');
+      modalMark(); try{ setView('tree'); }catch(x){}
+    });
+    paint();
+  }
+}
 function importModal(){
   let model=null,rep=null,reportTxt='';
   const IMP_IC='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v2.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V16"/></svg>';
@@ -4590,41 +4933,50 @@ function importModal(){
       body:`<div class="imp-stats"><div><b>${real}</b><span>Sims no save</span></div><div><b>${model.houses.length}</b><span>famílias (casas)</span></div><div><b>${maxG}</b><span>gerações</span></div><div><b>${ph}</b><span>sem registro</span></div></div>
       <p class="imp-note"><b>Nada vem marcado.</b> Cada item é uma casa do jogo. Marque as que você quer e as outras ficam de fora.</p>
       <div class="imp-tools"><input type="search" id="impQ" class="mm-inp" placeholder="Buscar família ou Sim pelo nome…" autocomplete="off"><button type="button" class="mm-btn out sm" id="impAll">Marcar as que aparecem</button><button type="button" class="mm-btn out sm" id="impNone">Limpar</button></div>
+      <label class="imp-opt"><input type="checkbox" id="impOne" class="imp-chk" checked><span><b>Juntar as casas marcadas numa família só</b><br>Todos os Sims escolhidos ficam numa árvore única, mesmo morando em casas diferentes.</span></label>
+      <label class="imp-opt"><input type="checkbox" id="impMove" class="imp-chk" checked><span><b>Trazer para a nova família os Sims que já estão no app</b><br>Quem você já importou antes muda para esta família, com o que você editou. <span id="impMoveN"></span></span></label>
       <label class="imp-opt"><input type="checkbox" id="impRel" class="imp-chk"><span><b>Trazer também pais, filhos e cônjuges que moram em outras casas</b><br>Desmarcado, entra só quem mora nas casas que você escolher.</span></label>
       <div class="imp-list" id="impList"></div>
       ${ph?`<p class="imp-note">${ph===1?'1 Sim citado como pai ou mãe não está mais no save. Entra':`${ph} Sims citados como pai ou mãe não estão mais no save. Entram`} como <b>“Sim desconhecido”</b> só para manter o vínculo.</p>`:''}
-      <p class="imp-note">A <b>carreira</b>, os <b>traços</b>, o <b>ocultismo</b>, quem é <b>falecido</b> e a <b>causa da morte</b> vêm do save, com os nomes usados no jogo (carreiras de mods ficam em branco). O save não traz <b>datas</b> nem <b>foto</b>: você ajusta depois. Sims já importados antes (${dupExisting}) não duplicam.</p>
+      <p class="imp-note">A <b>carreira</b>, os <b>traços</b>, o <b>ocultismo</b>, quem é <b>falecido</b> e a <b>causa da morte</b> vêm do save, com os nomes usados no jogo (carreiras de mods ficam em branco). O save não traz <b>datas</b> nem <b>foto</b>: você ajusta depois. Sims já importados antes (${dupExisting}) não duplicam: eles são atualizados com o que mudou no jogo (falecimento, fase de vida, carreira, traços…) e mudam para a família nova ou ficam onde estão, conforme a opção acima. Nome, datas, foto e biografia que você editou ficam como estão.</p>
       <details class="imp-rep"><summary>Relatório técnico (sem nomes)</summary><pre id="impRep"></pre><button type="button" class="mm-link" id="impCopy">Copiar relatório</button></details>`,
       foot:`<span class="mm-hint" id="impSel"></span><button type="button" class="mm-btn out" data-close>Cancelar</button><button type="button" class="mm-btn lime" id="impGo">Importar selecionadas</button>`});
     box.querySelector('#impRep').textContent=reportTxt;
     const list=box.querySelector('#impList');
     const incl=()=>box.querySelector('#impRel').checked;
+    const one=()=>box.querySelector('#impOne').checked;
+    const move=()=>box.querySelector('#impMove').checked;
+    const inApp=new Set(db.people.filter(p=>p.ts4Id).map(p=>p.ts4Id));
     const upd=()=>{
-      const g=sel.size?TS4.plan(model,sel,incl()):[]; const n=g.reduce((a,x)=>a+x.ids.length,0);
-      box.querySelector('#impSel').textContent=g.length?`${pl(sel.size,'casa','casas')} → ${pl(g.length,'família','famílias')} · ${pl(n,'Sim','Sims')}`:'Nada selecionado';
+      const g=sel.size?TS4.plan(model,sel,incl(),one()):[]; const n=g.reduce((a,x)=>a+x.ids.length,0);
+      const dup=g.reduce((a,x)=>a+x.ids.filter(i=>inApp.has(i)).length,0);
+      box.querySelector('#impSel').textContent=g.length?`${pl(sel.size,'casa','casas')} → ${pl(g.length,'família','famílias')} · ${pl(n,'Sim','Sims')}${dup?` · ${dup} já no app`:''}`:'Nada selecionado';
+      box.querySelector('#impMoveN').textContent=dup?`Nas casas marcadas, ${pl(dup,'Sim já está','Sims já estão')} no app.`:'';
       box.querySelector('#impGo').disabled=!g.length;
     };
     const paint=()=>{ const v=vis(); list.innerHTML=v.length?v.map(houseRow).join(''):`<p class="imp-mem">Nenhuma família encontrada.</p>`; upd(); };
     list.onchange=e=>{ const c=e.target.closest('.imp-chk'); if(!c||!c.dataset.k) return; c.checked?sel.add(c.dataset.k):sel.delete(c.dataset.k); c.closest('.imp-fam').classList.toggle('on',c.checked); upd(); };
     box.querySelector('#impRel').onchange=upd;
+    box.querySelector('#impOne').onchange=upd;
+    box.querySelector('#impMove').onchange=upd;
     box.querySelector('#impQ').oninput=e=>{ q=norm(e.target.value.trim()); paint(); };
     box.querySelector('#impAll').onclick=()=>{ vis().forEach(h=>sel.add(h.key)); paint(); };
     box.querySelector('#impNone').onclick=()=>{ sel.clear(); paint(); };
     box.querySelector('#impCopy').onclick=async()=>{ try{ await navigator.clipboard.writeText(reportTxt); box.querySelector('#impCopy').textContent='Copiado ✓'; }catch(e){ const r=document.createRange(); r.selectNodeContents(box.querySelector('#impRep')); const s=getSelection(); s.removeAllRanges(); s.addRange(r); box.querySelector('#impCopy').textContent='Selecionado: use Ctrl+C'; } };
     box.querySelector('#impGo').onclick=()=>{
-      const groups=TS4.plan(model,sel,incl());
+      const groups=TS4.plan(model,sel,incl(),one());
       const had=new Set(db.people.filter(p=>p.ts4Id).map(p=>p.ts4Id));
-      const newFams=groups.filter(g=>g.ids.some(id=>!had.has(id))).length;
+      const newFams=move()?groups.length:groups.filter(g=>g.ids.some(id=>!had.has(id))).length;
       const room=famLimit()-db.families.length;
       if(newFams>room){
         proUpsell(`Importar ${newFams} ${newFams===1?'família':'famílias'} de uma vez`,
           `No plano Free você pode ter até ${FREE_FAM_MAX} famílias e ${room>0?`ainda cabe${room===1?'':'m'} ${room}. Desmarque algumas casas`:'já chegou a esse limite'}.`);
         return;
       }
-      const res=TS4.commit(model,groups);
+      const res=TS4.commit(model,groups,{moveExisting:move()});
       box.innerHTML=mmShell({cls:'sm',icon:'<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>',
         title:'Importação concluída',sub:'Suas famílias já estão na árvore.',
-        body:`<p class="imp-note"><b>${pl(res.np,'Sim','Sims')}</b> em <b>${pl(res.nf,'família','famílias')}</b>, com <b>${pl(res.nr,'vínculo','vínculos')}</b>.${res.skipped?` ${res.skipped===1?'1 Sim já existia e foi mantido.':`${res.skipped} Sims já existiam e foram mantidos.`}`:''}</p>`,
+        body:`<p class="imp-note"><b>${pl(res.np,'Sim novo','Sims novos')}</b> em <b>${pl(res.nf,'família','famílias')}</b>, com <b>${pl(res.nr,'vínculo','vínculos')}</b>.${res.moved?` ${res.moved===1?'1 Sim que já estava no app veio para cá.':`${res.moved} Sims que já estavam no app vieram para cá.`}`:''}${res.removed?` ${res.removed===1?'1 família importada antes ficou vazia e foi removida.':`${res.removed} famílias importadas antes ficaram vazias e foram removidas.`}`:''}${res.skipped?` ${res.skipped===1?'1 Sim já estava no app e ficou na família dele.':`${res.skipped} Sims já estavam no app e ficaram nas famílias deles.`}`:''}${res.updated?` ${res.updated===1?'1 Sim que já estava no app foi atualizado com o que mudou no jogo.':`${res.updated} Sims que já estavam no app foram atualizados com o que mudou no jogo.`}`:''}</p>`,
         foot:`<span class="mm-hint"></span><button type="button" class="mm-btn lime" data-close>Ver árvore</button>`});
       const hic=box.querySelector('.mm-hic'); if(hic) hic.classList.add('ok');
       modalMark();
@@ -4637,6 +4989,7 @@ function importModal(){
 $('#newFamilyBtn').onclick=()=>familyForm(null);
 $('#navImport').onclick=()=>importModal();
 $('#renameFamily').onclick=()=>familyForm(fam());
+$('#updateFamily').onclick=()=>familyUpdateModal();
 $('#bgBtn').onclick=bgModal;
 $('#dlTreeBtn').onclick=()=>treeDownloadModal();
 $('#addPersonBtn').onclick=()=>{ if(db.activeFamily) personForm(null); };
@@ -4657,7 +5010,16 @@ $('#famList').onclick=e=>{
 const tipEl=document.createElement('div');
 tipEl.className='tip hidden';
 document.body.appendChild(tipEl);
+/* clique duplo numa linha de filhos: volta para a altura automática */
+$('#stage').addEventListener('dblclick',e=>{
+  const bh=e.target.closest('[data-bar]'); if(!bh) return;
+  const bp=byId(bh.dataset.bar); if(!bp) return;
+  e.preventDefault();
+  if(bh.dataset.bk){ if(bp.bars) delete bp.bars[bh.dataset.bk]; } else delete bp.bar;
+  L=computeLayout(); renderTree(); applyZoom(); save(); toast('Linha de volta ao lugar.');
+});
 $('#stage').addEventListener('mouseover',e=>{
+  if(barDrag) return;
   const b=e.target.closest('[data-tip]');
   if(!b){ tipEl.classList.add('hidden'); return; }
   tipEl.textContent=b.dataset.tip;
@@ -4671,7 +5033,7 @@ let drag=null, barDrag=null, dragMoved=false, dragRaf=0;
 $('#stage').addEventListener('pointerdown',e=>{
   dragMoved=false;
   const bh=e.target.closest('[data-bar]');
-  if(bh&&e.button===0){ const bp=byId(bh.dataset.bar); if(bp) barDrag={id:bh.dataset.bar,per:bp,y:e.clientY,ob:bp.bar||0}; return; }
+  if(bh&&e.button===0){ e.preventDefault(); tipEl.classList.add('hidden'); const bp=byId(bh.dataset.bar), bk=bh.dataset.bk||null; if(bp){ barDrag={id:bh.dataset.bar,per:bp,bk,base:bk?+bh.dataset.base:null,y:e.clientY,ob:bk?barOf(bp,bk):(bp.bar||0)}; document.body.classList.add('bar-drag'); } return; }
   const n=e.target.closest('.node');
   if(!n||e.button!==0) return;
   const per=byId(n.dataset.id); if(!per) return;
@@ -4688,14 +5050,15 @@ window.addEventListener('pointermove',e=>{
       const cn=unitConn(u);
       if(cn){
         const y0=cn.yStart, cTop=cn.cTop;
-        const base=(y0+cTop)/2-(barDrag.per.bar||0);
+        const base=barDrag.bk?barDrag.base:(y0+cTop)/2;
         if(cTop-y0>=12){
           const lo=y0+4-base, hi=cTop-4-base;
           v=Math.min(hi,Math.max(lo,v));
         }
       }
     }
-    barDrag.per.bar=v;
+    if(barDrag.bk){ barDrag.per.bars=barDrag.per.bars||{}; barDrag.per.bars[barDrag.bk]=v; }
+    else barDrag.per.bar=v;
     if(!dragRaf) dragRaf=requestAnimationFrame(()=>{ dragRaf=0; L=computeLayout(); renderTree(); applyZoom(); });
     return;
   }
@@ -4709,7 +5072,7 @@ window.addEventListener('pointermove',e=>{
 window.addEventListener('pointerup',()=>{
   if(barDrag){
     if(dragMoved){ L=computeLayout(); renderTree(); applyZoom(); save(); }
-    barDrag=null; return;
+    barDrag=null; document.body.classList.remove('bar-drag'); return;
   }
   if(!drag) return;
   if(dragMoved){ L=computeLayout(); renderTree(); applyZoom(); save(); }
@@ -4743,6 +5106,7 @@ $('#ficha').onclick=e=>{
   const t=e.target.closest('button'); if(!t) return;
   const p=ui.selected&&byId(ui.selected);
   if(t.dataset.go){ select(t.dataset.go,true); return; }
+  if(t.dataset.more){ const k=t.dataset.more, dd=t.parentNode, open=!ui.more.has(k); if(open) ui.more.add(k); else ui.more.delete(k); dd.classList.toggle('open',open); t.setAttribute('aria-expanded',open); t.textContent=open?'Ver menos':`Ver mais (+${dd.querySelectorAll('.xtra').length})`; return; }
   if(t.dataset.unlink){ db.rels=db.rels.filter(r=>r.id!==t.dataset.unlink); commit(); toast('Vínculo removido.'); return; }
   if(t.dataset.add){ if(p) linkModal(t.dataset.add,p.id); return; }
   if(!p) return;
